@@ -1,99 +1,133 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photography Light Master | Clumsyz System v6.0</title>
+    <title>Photography Light Master | Clumsyz System v19.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Sarabun:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;600;800&family=Sarabun:wght=400;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
       body {
         font-family: "Plus Jakarta Sans", "Sarabun", sans-serif;
+        transition:
+          background-color 0.3s,
+          color 0.3s;
       }
       .glass-panel {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.85);
         backdrop-filter: blur(20px);
         border: 1px solid rgba(255, 255, 255, 0.4);
       }
+      .dark .glass-panel {
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
     </style>
   </head>
-  <body class="bg-slate-50 min-h-screen py-12 px-4">
-    <div class="max-w-5xl mx-auto">
-      <div class="mb-12 text-center">
-        <h1 class="text-3xl font-[800] text-slate-900 mb-2 italic">
-          Exposure Calculator Pro
-          <span class="text-indigo-600 text-sm font-black not-italic ml-2"
-            >v6.0</span
+  <body
+    class="bg-slate-50 dark:bg-slate-950 text-slate-950 dark:text-white min-h-screen py-12 px-4"
+  >
+    <div class="max-w-6xl mx-auto space-y-8">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="text-center md:text-left">
+          <h1
+            class="text-3xl font-[800] text-slate-900 dark:text-white mb-2 italic"
           >
-        </h1>
-        <p
-          class="text-slate-500 font-medium italic underline decoration-indigo-200 uppercase tracking-tighter"
+            Exposure Calculator Pro
+            <span
+              class="text-indigo-600 dark:text-indigo-400 text-xs font-black not-italic ml-2"
+              >v19.0</span
+            >
+          </h1>
+          <p
+            class="text-slate-500 dark:text-slate-400 font-medium italic underline decoration-indigo-200 uppercase tracking-tighter text-xs"
+          >
+            Strict Excel Synchronization & Permanent History Storage
+          </p>
+        </div>
+        <button
+          onclick="toggleTheme()"
+          class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-xs py-3 px-5 rounded-2xl shadow-md border border-slate-300/50 dark:border-slate-700 transition-all flex items-center gap-2"
         >
-          ISO Optimizer Mode
-        </p>
+          <span class="dark:hidden">🌙 โหมดสตูดิโอ (Dark)</span>
+          <span class="hidden dark:inline">☀️ โหมดกลางแจ้ง (Light)</span>
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div
-          class="glass-panel rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/50 border-t-4 border-t-indigo-500"
+          class="glass-panel rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/50 dark:shadow-none border-t-4 border-t-indigo-500 flex flex-col justify-between"
         >
-          <div class="flex items-center gap-3 mb-8">
-            <div
-              class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white font-bold text-xs"
-            >
-              IN
-            </div>
-            <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">
-              1. ข้อมูลสภาพแสงและการตั้งค่า
-            </h2>
-          </div>
-
           <div class="space-y-6">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-8 h-8 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg flex items-center justify-center font-bold text-xs"
+              >
+                IN
+              </div>
+              <h2 class="text-xl font-extrabold tracking-tight">
+                1. กรอกค่าพารามิเตอร์กล้อง
+              </h2>
+            </div>
+
             <div>
               <label
-                class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                >สภาพแสงแวดล้อม (Lighting Scene)</label
+                class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
+                >N : รูรับแสง (F-Stop)</label
               >
-              <select
-                id="selectScene"
-                onchange="calculateAll()"
-                class="w-full bg-white border border-slate-200 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all cursor-pointer"
-              ></select>
+              <input
+                type="number"
+                id="inputN"
+                value="5.6"
+                step="0.1"
+                oninput="calculateAll()"
+                class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+              />
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
                 <label
                   class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                  >F-Stop (T)</label
+                  >t : Speed Shutter (กรอกเอง)</label
                 >
                 <input
-                  type="number"
+                  type="text"
                   id="inputT"
-                  value="2.8"
-                  step="0.1"
+                  value="1/50"
                   oninput="calculateAll()"
-                  class="w-full bg-white border border-slate-200 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                  class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label
                   class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                  >Speed Shutter (N)</label
+                  >S : ความไวแสง (ISO)</label
                 >
                 <input
-                  type="text"
-                  id="inputN"
-                  value="1/50"
+                  type="number"
+                  id="inputS"
+                  value="200"
+                  step="50"
                   oninput="calculateAll()"
-                  class="w-full bg-white border border-slate-200 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                  class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
                 />
               </div>
             </div>
+          </div>
+
+          <div
+            class="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed mt-6 italic"
+          >
+            * ช่อง Speed Shutter พิมพ์เศษส่วน (1/50) หรือทศนิยม (0.02) ก็ได้
+            ระบบคำนวณตรงตาม Excel เป๊ะๆ
           </div>
         </div>
 
@@ -104,110 +138,204 @@
             class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16 blur-3xl"
           ></div>
 
-          <div class="flex items-center gap-3 mb-8 relative z-10">
-            <div
-              class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-indigo-500/20"
-            >
-              OUT
+          <div class="flex items-center justify-between mb-6 relative z-10">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-indigo-500/20"
+              >
+                OUT
+              </div>
+              <h2 class="text-xl font-extrabold tracking-tight">
+                2. ผลลัพธ์คำนวณซิงค์ตรงตาม Excel
+              </h2>
             </div>
-            <h2 class="text-xl font-extrabold tracking-tight">
-              2. ค่า ISO ที่แนะนำ
-            </h2>
           </div>
 
-          <div class="grid grid-cols-1 gap-12 relative z-10">
-            <div class="border-l-4 border-indigo-500 pl-6">
+          <div class="space-y-6 relative z-10 my-auto">
+            <div class="border-l-4 border-indigo-500 pl-6 py-1">
               <p
-                class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2"
+                class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
               >
-                ค่าความไวแสงที่ควรใช้ (ISO)
+                Exposure Value (EV)
               </p>
-              <div class="flex items-baseline gap-2">
+              <div class="flex items-baseline gap-2 mb-2">
                 <span
-                  id="outISO"
+                  id="outEV"
                   class="text-7xl font-black text-white tracking-tighter"
                   >--</span
                 >
+                <span
+                  class="text-indigo-400 font-bold uppercase text-sm tracking-widest"
+                  >EV</span
+                >
+              </div>
+              <div
+                class="w-full bg-slate-800 rounded-full h-2 overflow-hidden flex"
+              >
+                <div
+                  id="barUnder"
+                  class="h-full bg-blue-500 transition-all"
+                  style="width: 33%"
+                ></div>
+                <div
+                  id="barOpt"
+                  class="h-full bg-green-500 transition-all"
+                  style="width: 34%"
+                ></div>
+                <div
+                  id="barOver"
+                  class="h-full bg-red-500 transition-all"
+                  style="width: 33%"
+                ></div>
+              </div>
+              <div
+                id="lightStatusText"
+                class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-wider"
+              >
+                แสงพร้อมทำงาน...
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-4 border-l-4 border-white/20 pl-6">
               <div>
                 <p
-                  class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"
+                  class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
                 >
-                  Exposure Value
+                  ความสว่างแสงตกกระทบ E (LUX)
                 </p>
-                <div class="flex items-baseline gap-1">
-                  <span id="outEV" class="text-3xl font-bold text-indigo-400"
+                <div class="flex items-baseline gap-2">
+                  <span
+                    id="outLux"
+                    class="text-4xl font-bold text-white tracking-tighter"
                     >--</span
                   >
-                  <span class="text-[10px] font-bold text-slate-500">EV</span>
+                  <span class="text-slate-500 text-xs font-medium">Lux</span>
                 </div>
               </div>
-
               <div>
                 <p
-                  class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"
+                  class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
                 >
-                  ความสว่างของแสง (LUX)
+                  ความสว่าง E (FC) * 0.0925
                 </p>
-                <div class="flex items-baseline gap-1">
-                  <span id="outLux" class="text-3xl font-bold text-white"
+                <div class="flex items-baseline gap-2">
+                  <span
+                    id="outFC"
+                    class="text-4xl font-bold text-amber-400 tracking-tighter"
                     >--</span
                   >
-                  <span class="text-[10px] font-bold text-slate-500">Lux</span>
+                  <span class="text-amber-600 text-xs font-medium">fc</span>
                 </div>
+              </div>
+            </div>
+
+            <div
+              class="border-l-4 border-teal-500 pl-6 py-2 bg-teal-500/5 rounded-r-2xl"
+            >
+              <p
+                class="text-[10px] font-black text-teal-400 uppercase tracking-widest mb-1"
+              >
+                L : ความสว่างพื้นผิววัตถุ (Luminance)
+              </p>
+              <div class="flex items-baseline gap-2">
+                <span
+                  id="outL"
+                  class="text-5xl font-black text-teal-300 tracking-tighter"
+                  >--</span
+                >
+                <span
+                  class="text-teal-500 font-bold uppercase text-sm tracking-widest"
+                  >cd/m²</span
+                >
               </div>
             </div>
           </div>
 
-          <div
-            class="mt-10 pt-6 border-t border-white/5 opacity-30 text-[9px] font-mono leading-relaxed"
+          <div class="mt-6 relative z-10">
+            <button
+              onclick="saveToHistory()"
+              class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-extrabold text-xs py-4 px-4 rounded-2xl shadow-lg shadow-teal-900/30 transition-all flex items-center justify-center gap-2"
+            >
+              📥 บันทึกค่าแสงนี้เข้าตารางประวัติ (Save Log Entry)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="glass-panel rounded-[2.5rem] p-8 shadow-xl border-b-4 border-b-teal-500 dark:shadow-none"
+      >
+        <div
+          class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-8 h-8 bg-teal-600 text-white rounded-lg flex items-center justify-center font-bold text-xs shadow-md shadow-teal-500/20"
+            >
+              LOG
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">
+                3. ประวัติการบันทึกค่าแสง (History Data Ledger)
+              </h2>
+              <p
+                class="text-[10px] text-slate-400 font-bold uppercase tracking-wider"
+              >
+                เซฟข้อมูลลง Local Storage ปิดเว็บบันทึกไม่หาย
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="clearAllHistory()"
+            class="text-[10px] font-black text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 py-2 px-4 rounded-xl transition-all uppercase tracking-wider"
           >
-            <br />
-          </div>
+            🗑️ ล้างประวัติทั้งหมด (Clear All)
+          </button>
+        </div>
+
+        <div
+          class="overflow-x-auto rounded-2xl border border-slate-200/60 dark:border-slate-800"
+        >
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr
+                class="bg-slate-100 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-black uppercase border-b border-slate-200 dark:border-slate-800 tracking-wider"
+              >
+                <th class="py-4 px-4 text-center">ลำดับ</th>
+                <th class="py-4 px-4">N (F-Stop)</th>
+                <th class="py-4 px-4">t (Shutter)</th>
+                <th class="py-4 px-4">S (ISO)</th>
+                <th
+                  class="py-4 px-4 text-indigo-500 dark:text-indigo-400 font-black"
+                >
+                  EV
+                </th>
+                <th class="py-4 px-4">E (LUX)</th>
+                <th class="py-4 px-4">E (FC)</th>
+                <th
+                  class="py-4 px-4 text-teal-500 dark:text-teal-400 font-black"
+                >
+                  L (cd/m²)
+                </th>
+                <th class="py-4 px-4 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody
+              id="historyTableBody"
+              class="divide-y divide-slate-200 dark:divide-slate-800 font-bold"
+            ></tbody>
+          </table>
         </div>
       </div>
     </div>
 
     <script>
-      // Data Dictionary: เก็บข้อมูลสภาพแสง (คลีนชื่อ EV ออกแล้ว)
-      const sceneDictionary = {
-        0: { en: "Very dim artificial light", th: "แสงสลัวมาก" },
-        1: { en: "Bright, full moon", th: "แสงจันทร์เต็มดวง" },
-        2: { en: "Distant artificial light", th: "แสงไฟระยะไกล" },
-        3: { en: "Romantic candlelight; firelight", th: "แสงเทียน / แสงกองไฟ" },
-        4: { en: "Street lamps, motorway lighting", th: "ไฟถนน / ไฟทางด่วน" },
-        5: { en: "15w low-energy bulbs at 1m", th: "หลอดไฟ 15W ระยะ 1ม." },
-        6: { en: "Well lit home interior", th: "ในบ้าน / ออฟฟิศสว่าง" },
-        7: { en: "Outdoor Amusement park", th: "สวนสนุกกลางแจ้งตอนคืน" },
-        8: { en: "Store window display", th: "ตู้โชว์สินค้าหน้าร้าน" },
-        9: { en: "Neon signage", th: "ป้ายไฟนีออน" },
-        10: {
-          en: "Just after sunset, clear evening",
-          th: "หลังพระอาทิตย์ตก (Twilight)",
-        },
-        11: { en: "Bright sunset", th: "แสงพระอาทิตย์ตก" },
-        12: { en: "Overcast or open shade", th: "เมฆครึ้ม / ร่มเงาวันแดดจ้า" },
-        13: { en: "Bright cloudy; shadowless", th: "เมฆขาวสว่าง ไม่มีเงา" },
-        14: {
-          en: "Slightly overcast, soft shadows",
-          th: "มีเมฆบังเล็กน้อย เงานุ่ม",
-        },
-        15: { en: "Bright sunlight, hard shadows", th: "แสงแดดจ้า เงาแข็ง" },
-        16: { en: "Sunlit snow, hard shadows", th: "หิมะหรือทรายสะท้อนแดด" },
-        17: { en: "Rare in nature", th: "สว่างจ้าเป็นพิเศษ" },
-      };
+      const K_constant = 12.5;
+      let historyLogs = []; // Array สมุดบันทึกประวัติชั่วคราวคุมระบบ
 
-      // Build Dropdown
-      const select = document.getElementById("selectScene");
-      Object.keys(sceneDictionary).forEach((ev) => {
-        const option = document.createElement("option");
-        option.value = ev;
-        option.text = `${sceneDictionary[ev].th} (${sceneDictionary[ev].en})`;
-        select.appendChild(option);
-      });
+      function toggleTheme() {
+        document.documentElement.classList.toggle("dark");
+      }
 
       function parseFraction(str) {
         if (!str) return NaN;
@@ -218,42 +346,187 @@
         return parseFloat(str);
       }
 
-      function calculateAll() {
-        const EV = parseFloat(select.value);
-        const T = parseFloat(document.getElementById("inputT").value); // F-Stop
-        const N = parseFraction(document.getElementById("inputN").value); // Shutter Speed
+      // Global variables สำหรับถือค่าล่าสุดที่คำนวณได้สำเร็จเพื่อนำไปแพ็กเซฟลง Log
+      let currentCalculatedData = null;
 
-        const outISO = document.getElementById("outISO");
+      function calculateAll() {
+        const N_str = document.getElementById("inputN").value;
+        const t_str = document.getElementById("inputT").value;
+        const S_str = document.getElementById("inputS").value;
+
+        const N_aperture = parseFloat(N_str);
+        const t_shutter = parseFraction(t_str);
+        const S_iso = parseFloat(S_str);
+
+        const outL = document.getElementById("outL");
         const outEV = document.getElementById("outEV");
         const outLux = document.getElementById("outLux");
+        const outFC = document.getElementById("outFC");
 
-        if (isNaN(EV) || isNaN(T) || isNaN(N) || T <= 0 || N <= 0) return;
+        if (
+          isNaN(N_aperture) ||
+          isNaN(t_shutter) ||
+          isNaN(S_iso) ||
+          N_aperture <= 0 ||
+          t_shutter <= 0 ||
+          S_iso <= 0
+        ) {
+          outL.innerText = "--";
+          outEV.innerText = "--";
+          outLux.innerText = "--";
+          outFC.innerText = "--";
+          currentCalculatedData = null;
+          return;
+        }
 
-        // 1. Calculate Lux from EV
-        const L = 2.5 * Math.pow(2, EV);
-        outLux.innerText = Math.round(L).toLocaleString();
+        // คำนวณตามสูตรโมเดล Excel
+        const inverseT = 1 / t_shutter;
+        const ev_part1 = Math.log(inverseT) / Math.log(2);
+        const ev_part2 = Math.log(N_aperture) / Math.log(Math.sqrt(2));
+        const ev_part3 = Math.log(S_iso / 100) / Math.log(2);
+        const ev_excel = ev_part1 + ev_part2 - ev_part3;
 
-        // 2. Display EV
-        outEV.innerText = EV;
+        const lux_excel = (Math.pow(N_aperture, 2) * 250) / (t_shutter * S_iso);
+        const fc_excel = lux_excel * 0.0925;
+        const L_luminance =
+          (Math.pow(N_aperture, 2) * K_constant) / (t_shutter * S_iso);
 
-        /** 3. Calculate ISO (S)
-         * จากสูตร Lux = (T^2 * K) / (S * N)
-         * ย้ายข้างหา S: S = (T^2 * K) / (L * N)
-         * K = 320 (Incident Light Constant)
-         */
-        const K = 320;
-        // ใช้ค่า T^2 แบบ Exact (Power of 2) เพื่อความแม่นยำตามตาราง
-        const exactTSquared = Math.pow(
-          2,
-          Math.round(Math.log2(Math.pow(T, 2))),
-        );
-        const ISO = (exactTSquared * K) / (L * N);
+        // พ่นแสดงผล
+        outEV.innerText =
+          isNaN(ev_excel) || !isFinite(ev_excel) ? "--" : ev_excel.toFixed(1);
+        outLux.innerText =
+          isNaN(lux_excel) || !isFinite(lux_excel)
+            ? "--"
+            : Math.round(lux_excel).toLocaleString();
+        outFC.innerText =
+          isNaN(fc_excel) || !isFinite(fc_excel) ? "--" : fc_excel.toFixed(1);
+        outL.innerText =
+          isNaN(L_luminance) || !isFinite(L_luminance)
+            ? "--"
+            : L_luminance.toFixed(2);
 
-        // แสดงผล ISO (ปัดเศษให้สวยงาม)
-        outISO.innerText = Math.round(ISO).toLocaleString();
+        // เซฟค่าเข้าตัวถือข้อมูล global เผื่อรอกดเซฟ
+        currentCalculatedData = {
+          n: N_aperture.toFixed(1),
+          t: t_str,
+          s: S_iso,
+          ev: ev_excel.toFixed(1),
+          lux: Math.round(lux_excel).toLocaleString(),
+          fc: fc_excel.toFixed(1),
+          cd: L_luminance.toFixed(2),
+        };
+
+        // อัปเดตเกจ์แถบสี 3 เฟส
+        const barUnder = document.getElementById("barUnder");
+        const barOpt = document.getElementById("barOpt");
+        const barOver = document.getElementById("barOver");
+        const statusText = document.getElementById("lightStatusText");
+
+        if (ev_excel < 5.0) {
+          barUnder.style.opacity = "1";
+          barOpt.style.opacity = "0.2";
+          barOver.style.opacity = "0.2";
+          statusText.innerText = "🔵 สภาพแสงสลัว (Low Light / Under Exposure)";
+          statusText.className =
+            "text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider";
+        } else if (ev_excel > 13.0) {
+          barUnder.style.opacity = "0.2";
+          barOpt.style.opacity = "0.2";
+          barOver.style.opacity = "1";
+          statusText.innerText =
+            "🔴 แสงจ้าเกินไป (Overcast / Harsh Over Exposure)";
+          statusText.className =
+            "text-[10px] font-bold text-red-400 mt-1 uppercase tracking-wider";
+        } else {
+          barUnder.style.opacity = "0.2";
+          barOpt.style.opacity = "1";
+          barOver.style.opacity = "0.2";
+          statusText.innerText = "🟢 ระดับแสงปลอดภัย (Optimal Studio Exposure)";
+          statusText.className =
+            "text-[10px] font-bold text-green-400 mt-1 uppercase tracking-wider";
+        }
       }
 
-      // Initialize
+      // 🌟 ระบบจัดการโครงข่ายฝั่งประวัติข้อมูล (History Log System)
+      function loadHistoryFromStorage() {
+        const stored = localStorage.getItem("clumsyz_light_logs");
+        if (stored) {
+          historyLogs = JSON.parse(stored);
+        } else {
+          historyLogs = [];
+        }
+        renderHistoryTable();
+      }
+
+      function saveToHistory() {
+        if (!currentCalculatedData) return;
+
+        // สร้างโครงสร้าง Object มัดแพ็กข้อมูลรวมกันตามแผนก
+        const logEntry = {
+          id: Date.now(),
+          ...currentCalculatedData,
+        };
+
+        // ยัดข้อมูลใส่หัวแถวอาร์เรย์ (ข้อมูลล่าสุดขึ้นก่อน)
+        historyLogs.unshift(logEntry);
+
+        // สั่งเขียนบันทึกลงหน่วยความจำของเครื่อง (Local Storage ถาวร)
+        localStorage.setItem("clumsyz_light_logs", JSON.stringify(historyLogs));
+
+        // สั่งอัปเดตวาดตารางใหม่บนหน้าเว็บ UI
+        renderHistoryTable();
+      }
+
+      function deleteLogEntry(id) {
+        historyLogs = historyLogs.filter((entry) => entry.id !== id);
+        localStorage.setItem("clumsyz_light_logs", JSON.stringify(historyLogs));
+        renderHistoryTable();
+      }
+
+      function clearAllHistory() {
+        if (
+          confirm("คุณต๋องต้องการล้างข้อมูลประวัติค่าแสงออกทั้งหมดจริงหรือไม่?")
+        ) {
+          historyLogs = [];
+          localStorage.removeItem("clumsyz_light_logs");
+          renderHistoryTable();
+        }
+      }
+
+      function renderHistoryTable() {
+        const tbody = document.getElementById("historyTableBody");
+        tbody.innerHTML = ""; // เคลียร์ตารางเก่าก่อนวาดใหม่
+
+        if (historyLogs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 italic font-medium">// ยังไม่มีข้อมูลประวัติการวัดแสงสะสมในคลังข้อมูล //</td></tr>`;
+          return;
+        }
+
+        historyLogs.forEach((log, index) => {
+          const tr = document.createElement("tr");
+          tr.className =
+            "hover:bg-slate-100/50 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-300 transition-colors";
+          tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-mono text-slate-400">${historyLogs.length - index}</td>
+                    <td class="py-3 px-4 font-mono">f/${log.n}</td>
+                    <td class="py-3 px-4 font-mono">${log.t}</td>
+                    <td class="py-3 px-4 font-mono">${log.s}</td>
+                    <td class="py-3 px-4 text-indigo-500 dark:text-indigo-400 font-extrabold text-sm">${log.ev}</td>
+                    <td class="py-3 px-4 font-mono">${log.lux}</td>
+                    <td class="py-3 px-4 font-mono">${log.fc}</td>
+                    <td class="py-3 px-4 text-teal-500 dark:text-teal-400 font-extrabold text-sm">${log.cd}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="deleteLogEntry(${log.id})" class="text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">
+                            ลบ
+                        </button>
+                    </td>
+                `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // เรียกสแตนด์บายดึงประวัติตั้งแต่ครั้งแรกที่โหลดเว็บบูทอัป
+      loadHistoryFromStorage();
       calculateAll();
     </script>
   </body>
