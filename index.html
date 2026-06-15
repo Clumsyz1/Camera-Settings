@@ -3,94 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photography Light Master | Clumsyz System v19.0</title>
+    <title>Photography Light Master | Clumsyz System v32.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = { darkMode: "class" };
     </script>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;600;800&family=Sarabun:wght=400;600;700&display=swap"
       rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.css"
     />
     <style>
       body {
-        font-family: "Inter", "Outfit", sans-serif;
+        font-family: "Plus Jakarta Sans", "Sarabun", sans-serif;
         transition:
           background-color 0.3s,
           color 0.3s;
-        background-image:
-          radial-gradient(
-            circle at top left,
-            rgba(99, 102, 241, 0.14),
-            transparent 34%
-          ),
-          radial-gradient(
-            circle at bottom right,
-            rgba(16, 185, 129, 0.08),
-            transparent 30%
-          );
-        background-attachment: fixed;
-      }
-      html {
-        scroll-behavior: smooth;
       }
       .glass-panel {
-        background: rgba(255, 255, 255, 0.82);
-        backdrop-filter: blur(22px);
-        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
       }
       .dark .glass-panel {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.12);
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.05);
       }
-      .soft-card {
-        background: rgba(255, 255, 255, 0.9);
-        border: 1px solid rgba(203, 213, 225, 0.45);
+      /* สไตล์สำหรับปุ่ม Swipe Switch */
+      .switch-toggle {
+        position: relative;
+        display: flex;
+        background-color: #e2e8f0;
+        border-radius: 9999px;
+        padding: 4px;
+        cursor: pointer;
+        user-select: none;
       }
-      .dark .soft-card {
-        background: rgba(15, 23, 42, 0.92);
-        border: 1px solid rgba(51, 65, 85, 0.55);
+      .dark .switch-toggle {
+        background-color: #1e293b;
       }
-      .history-empty {
-        letter-spacing: 0.04em;
+      .switch-bg {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        width: calc(50% - 4px);
+        background-color: #6366f1; /* สี Indigo-500 */
+        border-radius: 9999px;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow:
+          0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+      .switch-text {
+        flex: 1;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 8px 0;
+        z-index: 10;
+        transition: color 0.3s ease;
       }
     </style>
   </head>
   <body
-    class="bg-slate-50 dark:bg-slate-950 text-slate-950 dark:text-white min-h-screen py-10 px-4 sm:px-6 lg:px-8"
+    class="bg-slate-50 dark:bg-slate-950 text-slate-950 dark:text-white min-h-screen py-12 px-4"
   >
-    <div class="max-w-6xl mx-auto space-y-8">
-      <div
-        class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
-        data-aos="fade-down"
-        data-aos-duration="800"
-      >
-        <div class="text-center md:text-left max-w-2xl mx-auto md:mx-0">
+    <div class="max-w-5xl mx-auto space-y-8">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="text-center md:text-left">
           <h1
-            class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-2"
+            class="text-3xl font-[800] text-slate-900 dark:text-white mb-2 italic"
           >
             Exposure Calculator Pro
             <span
-              class="text-indigo-600 dark:text-indigo-400 text-sm font-semibold not-italic ml-2"
-              >v19.0</span
+              class="text-indigo-600 dark:text-indigo-400 text-sm font-black not-italic ml-2"
+              >v32.0</span
             >
           </h1>
           <p
             class="text-slate-500 dark:text-slate-400 font-medium italic underline decoration-indigo-200 uppercase tracking-tighter text-xs"
           >
-            เครื่องมือวัดแสงถ่ายภาพแบบเรียลไทม์ พร้อมบันทึกประวัติอัตโนมัติ
+            Hybrid Engine (Forward & Inverse Calculus)
           </p>
         </div>
         <button
           onclick="toggleTheme()"
           class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-xs py-3 px-5 rounded-2xl shadow-md border border-slate-300/50 dark:border-slate-700 transition-all flex items-center gap-2"
-          data-aos="zoom-in"
-          data-aos-duration="700"
-          data-aos-delay="180"
         >
           <span class="dark:hidden">🌙 โหมดสตูดิโอ (Dark)</span>
           <span class="hidden dark:inline">☀️ โหมดกลางแจ้ง (Light)</span>
@@ -99,121 +96,237 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div
-          class="glass-panel rounded-[2rem] p-6 sm:p-8 shadow-xl shadow-slate-200/30 dark:shadow-none flex flex-col justify-between"
-          data-aos="fade-right"
-          data-aos-duration="800"
-          data-aos-delay="100"
+          class="glass-panel rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/50 dark:shadow-none border-t-4 border-t-indigo-500 flex flex-col justify-between"
         >
-          <div class="space-y-6">
-            <div class="flex items-center gap-3">
+          <div>
+            <div class="flex items-center gap-3 mb-6">
               <div
                 class="w-8 h-8 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg flex items-center justify-center font-bold text-xs"
               >
                 IN
               </div>
               <h2 class="text-xl font-extrabold tracking-tight">
-                1. กรอกค่าพารามิเตอร์กล้อง
+                1. เลือกโหมดและกรอกข้อมูล
               </h2>
             </div>
 
-            <div>
-              <label
-                class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
-                >N : รูรับแสง (F-Stop)</label
+            <div
+              class="switch-toggle mb-8 shadow-inner"
+              onclick="toggleCalcMode()"
+            >
+              <div
+                id="switchBg"
+                class="switch-bg transform translate-x-0"
+              ></div>
+              <div id="txtModeFStop" class="switch-text text-white">
+                หาความสว่าง (กรอก F-Stop)
+              </div>
+              <div
+                id="txtModeLux"
+                class="switch-text text-slate-500 dark:text-slate-400"
               >
-              <input
-                type="number"
-                id="inputN"
-                value="5.6"
-                step="0.1"
-                oninput="calculateAll()"
-                class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
-              />
+                หารูรับแสง (กรอก LUX)
+              </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
-              <div>
+            <div class="space-y-6">
+              <div id="boxInputFStop">
                 <label
-                  class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                  >t : Speed Shutter (กรอกเอง)</label
-                >
-                <input
-                  type="text"
-                  id="inputT"
-                  value="1/50"
-                  oninput="calculateAll()"
-                  class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label
-                  class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                  >S : ความไวแสง (ISO)</label
+                  class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
+                  >N : รูรับแสง (F-Stop)</label
                 >
                 <input
                   type="number"
-                  id="inputS"
-                  value="200"
-                  step="50"
+                  id="inputN"
+                  value="8"
+                  step="0.1"
                   oninput="calculateAll()"
                   class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
                 />
               </div>
-            </div>
-          </div>
 
-          <div
-            class="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed mt-6 italic"
-          >
-            * ช่อง Speed Shutter พิมพ์เศษส่วน (1/50) หรือทศนิยม (0.02) ก็ได้
-            ระบบคำนวณค่าการรับแสงอย่างแม่นยำสำหรับงานถ่ายภาพ
+              <div id="boxInputLux" class="hidden">
+                <label
+                  class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
+                  >E : ความสว่างแสงตกกระทบ (LUX)</label
+                >
+                <input
+                  type="number"
+                  id="inputLux"
+                  value="8608"
+                  step="1"
+                  oninput="calculateAll()"
+                  class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label
+                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
+                    >t : Speed Shutter</label
+                  >
+                  <input
+                    type="text"
+                    id="inputT"
+                    value="1/50"
+                    oninput="calculateAll()"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
+                    >S : ความไวแสง (ISO)</label
+                  >
+                  <input
+                    type="number"
+                    id="inputS"
+                    value="100"
+                    step="50"
+                    oninput="calculateAll()"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         <div
-          class="soft-card rounded-[2rem] p-6 sm:p-8 shadow-xl shadow-slate-200/30 dark:shadow-none text-slate-900 dark:text-white relative overflow-hidden flex flex-col justify-between"
-          data-aos="fade-left"
-          data-aos-duration="800"
-          data-aos-delay="120"
+          class="bg-slate-900 rounded-[2.5rem] p-10 shadow-2xl text-white relative overflow-hidden flex flex-col justify-between"
         >
           <div
             class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16 blur-3xl"
           ></div>
 
-          <div class="flex items-center justify-between mb-6 relative z-10">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-indigo-500/20"
-              >
-                OUT
-              </div>
-              <h2 class="text-xl font-extrabold tracking-tight">
-                2. ผลลัพธ์คำนวณอย่างแม่นยำ
-              </h2>
+          <div class="flex items-center gap-3 mb-6 relative z-10">
+            <div
+              class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-indigo-500/20"
+            >
+              OUT
             </div>
+            <h2 class="text-xl font-extrabold tracking-tight">
+              2. ผลลัพธ์ทางฟิสิกส์
+            </h2>
           </div>
 
-          <div
-            class="space-y-6 relative z-10 my-auto text-slate-800 dark:text-slate-100"
-          >
-            <div class="border-l-4 border-indigo-500 pl-6 py-1">
-              <p
-                class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
-              >
-                Exposure Value (EV)
-              </p>
-              <div class="flex items-baseline gap-2 mb-2">
-                <span
-                  id="outEV"
-                  class="text-7xl font-black text-slate-950 dark:text-white tracking-tighter"
-                  >--</span
+          <div class="space-y-6 relative z-10 my-auto">
+            <div id="outPanelForward" class="block">
+              <div class="border-l-4 border-indigo-500 pl-6 py-1 mb-6">
+                <p
+                  class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
                 >
-                <span
-                  class="text-indigo-400 font-bold uppercase text-sm tracking-widest"
-                  >EV</span
-                >
+                  Exposure Value (EV)
+                </p>
+                <div class="flex items-baseline gap-2 mb-2">
+                  <span
+                    id="outFwdEV"
+                    class="text-7xl font-black text-white tracking-tighter"
+                    >--</span
+                  >
+                  <span
+                    class="text-indigo-400 font-bold uppercase text-xs tracking-[0.2em]"
+                    >EV</span
+                  >
+                </div>
               </div>
+              <div
+                class="grid grid-cols-2 gap-4 border-l-4 border-white/20 pl-6"
+              >
+                <div>
+                  <p
+                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
+                  >
+                    ความสว่าง (LUX)
+                  </p>
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      id="outFwdLux"
+                      class="text-4xl font-bold text-white tracking-tighter"
+                      >--</span
+                    >
+                    <span class="text-slate-400 text-xs font-medium">Lux</span>
+                  </div>
+                </div>
+                <div>
+                  <p
+                    class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
+                  >
+                    ความสว่าง (FC)
+                  </p>
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      id="outFwdFC"
+                      class="text-4xl font-bold text-amber-400 tracking-tighter"
+                      >--</span
+                    >
+                    <span class="text-amber-500/80 text-xs font-medium"
+                      >fc</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="outPanelInverse" class="hidden">
+              <div class="border-l-4 border-indigo-500 pl-6 py-1 mb-6">
+                <p
+                  class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
+                >
+                  Calculated Aperture (F-Stop)
+                </p>
+                <div class="flex items-baseline gap-2 mb-2">
+                  <span
+                    class="text-4xl font-extrabold text-indigo-300 tracking-tighter"
+                    >f/</span
+                  >
+                  <span
+                    id="outInvN"
+                    class="text-7xl font-black text-white tracking-tighter"
+                    >--</span
+                  >
+                </div>
+              </div>
+              <div
+                class="grid grid-cols-2 gap-4 border-l-4 border-white/20 pl-6"
+              >
+                <div>
+                  <p
+                    class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
+                  >
+                    Exposure Value (EV)
+                  </p>
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      id="outInvEV"
+                      class="text-4xl font-bold text-white tracking-tighter"
+                      >--</span
+                    >
+                    <span class="text-slate-400 text-xs font-medium">EV</span>
+                  </div>
+                </div>
+                <div>
+                  <p
+                    class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
+                  >
+                    ความสว่าง (FC)
+                  </p>
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      id="outInvFC"
+                      class="text-4xl font-bold text-amber-400 tracking-tighter"
+                      >--</span
+                    >
+                    <span class="text-amber-500/80 text-xs font-medium"
+                      >fc</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-l-4 border-slate-700 pl-6 py-1">
               <div
                 class="w-full bg-slate-800 rounded-full h-2 overflow-hidden flex"
               >
@@ -241,39 +354,6 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 border-l-4 border-white/20 pl-6">
-              <div>
-                <p
-                  class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
-                >
-                  ความสว่างแสงตกกระทบ E (LUX)
-                </p>
-                <div class="flex items-baseline gap-2">
-                  <span
-                    id="outLux"
-                    class="text-4xl font-bold text-slate-950 dark:text-white tracking-tighter"
-                    >--</span
-                  >
-                  <span class="text-slate-500 text-xs font-medium">Lux</span>
-                </div>
-              </div>
-              <div>
-                <p
-                  class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
-                >
-                  ความสว่าง E (FC) * 0.0925
-                </p>
-                <div class="flex items-baseline gap-2">
-                  <span
-                    id="outFC"
-                    class="text-4xl font-bold text-amber-600 dark:text-amber-400 tracking-tighter"
-                    >--</span
-                  >
-                  <span class="text-amber-600 text-xs font-medium">fc</span>
-                </div>
-              </div>
-            </div>
-
             <div
               class="border-l-4 border-teal-500 pl-6 py-2 bg-teal-500/5 rounded-r-2xl"
             >
@@ -285,11 +365,11 @@
               <div class="flex items-baseline gap-2">
                 <span
                   id="outL"
-                  class="text-5xl font-black text-teal-700 dark:text-teal-300 tracking-tighter"
+                  class="text-5xl font-black text-teal-300 tracking-tighter"
                   >--</span
                 >
                 <span
-                  class="text-teal-500 font-bold uppercase text-sm tracking-widest"
+                  class="text-teal-500 font-bold uppercase text-xs tracking-[0.2em]"
                   >cd/m²</span
                 >
               </div>
@@ -300,9 +380,6 @@
             <button
               onclick="saveToHistory()"
               class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-extrabold text-xs py-4 px-4 rounded-2xl shadow-lg shadow-teal-900/30 transition-all flex items-center justify-center gap-2"
-              data-aos="zoom-in"
-              data-aos-duration="700"
-              data-aos-delay="200"
             >
               📥 บันทึกค่าแสงนี้เข้าตารางประวัติ (Save Log Entry)
             </button>
@@ -311,10 +388,7 @@
       </div>
 
       <div
-        class="glass-panel rounded-[2rem] p-6 sm:p-8 shadow-xl border-b-4 border-b-teal-500 dark:shadow-none"
-        data-aos="fade-up"
-        data-aos-duration="900"
-        data-aos-delay="220"
+        class="glass-panel rounded-[2.5rem] p-8 shadow-xl border-b-4 border-b-teal-500 dark:shadow-none"
       >
         <div
           class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6"
@@ -329,48 +403,35 @@
               <h2 class="text-xl font-extrabold tracking-tight">
                 3. ประวัติการบันทึกค่าแสง (History Data Ledger)
               </h2>
-              <p
-                class="text-[10px] text-slate-400 font-bold uppercase tracking-wider"
-              >
-                เซฟข้อมูลลง Local Storage ปิดเว็บบันทึกไม่หาย
-              </p>
             </div>
           </div>
           <button
             onclick="clearAllHistory()"
             class="text-[10px] font-black text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 py-2 px-4 rounded-xl transition-all uppercase tracking-wider"
-            data-aos="zoom-in"
-            data-aos-duration="700"
-            data-aos-delay="220"
           >
-            🗑️ ล้างประวัติทั้งหมด (Clear All)
+            🗑️ ล้างประวัติ (Clear All)
           </button>
         </div>
 
         <div
           class="overflow-x-auto rounded-2xl border border-slate-200/60 dark:border-slate-800"
-          data-aos="fade-up"
-          data-aos-duration="900"
-          data-aos-delay="240"
         >
-          <table
-            class="w-full text-left border-collapse text-[11px] sm:text-xs responsive-table"
-          >
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr
-                class="bg-slate-100 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-black uppercase border-b border-slate-200 dark:border-slate-800 tracking-wider text-[10px] sm:text-xs"
+                class="bg-slate-100 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-black uppercase border-b border-slate-200 dark:border-slate-800 tracking-wider"
               >
-                <th class="py-4 px-4 text-center">ลำดับ</th>
-                <th class="py-4 px-4">N (F-Stop)</th>
-                <th class="py-4 px-4">t (Shutter)</th>
-                <th class="py-4 px-4">S (ISO)</th>
+                <th class="py-4 px-4 text-center">โหมดที่ใช้</th>
                 <th
                   class="py-4 px-4 text-indigo-500 dark:text-indigo-400 font-black"
                 >
-                  EV
+                  F-Stop (N)
                 </th>
-                <th class="py-4 px-4">E (LUX)</th>
-                <th class="py-4 px-4">E (FC)</th>
+                <th class="py-4 px-4">Shutter</th>
+                <th class="py-4 px-4">ISO</th>
+                <th class="py-4 px-4 font-black">LUX</th>
+                <th class="py-4 px-4">FC</th>
+                <th class="py-4 px-4">EV</th>
                 <th
                   class="py-4 px-4 text-teal-500 dark:text-teal-400 font-black"
                 >
@@ -390,7 +451,9 @@
 
     <script>
       const K_constant = 12.5;
-      let historyLogs = []; // Array สมุดบันทึกประวัติชั่วคราวคุมระบบ
+      let historyLogs = [];
+      let currentCalculatedData = null;
+      let isForwardMode = true; // ตัวแปรคุมสถานะโหมด
 
       function toggleTheme() {
         document.documentElement.classList.toggle("dark");
@@ -405,95 +468,151 @@
         return parseFloat(str);
       }
 
-      // Global variables สำหรับถือค่าล่าสุดที่คำนวณได้สำเร็จเพื่อนำไปแพ็กเซฟลง Log
-      let currentCalculatedData = null;
+      // ฟังก์ชันควบคุมปุ่ม Swipe Switch
+      function toggleCalcMode() {
+        isForwardMode = !isForwardMode;
+
+        const switchBg = document.getElementById("switchBg");
+        const txtFStop = document.getElementById("txtModeFStop");
+        const txtLux = document.getElementById("txtModeLux");
+
+        const boxFStop = document.getElementById("boxInputFStop");
+        const boxLux = document.getElementById("boxInputLux");
+        const outFwd = document.getElementById("outPanelForward");
+        const outInv = document.getElementById("outPanelInverse");
+
+        if (isForwardMode) {
+          // สไลด์กลับมาโหมดปกติ (กรอก F-Stop)
+          switchBg.style.transform = "translateX(0)";
+          txtFStop.classList.replace("text-slate-500", "text-white");
+          txtFStop.classList.remove("dark:text-slate-400");
+          txtLux.classList.replace("text-white", "text-slate-500");
+          txtLux.classList.add("dark:text-slate-400");
+
+          boxFStop.classList.remove("hidden");
+          boxLux.classList.add("hidden");
+
+          outFwd.classList.remove("hidden");
+          outInv.classList.add("hidden");
+        } else {
+          // สไลด์ไปโหมด Inverse (กรอก LUX)
+          switchBg.style.transform = "translateX(100%)";
+          txtLux.classList.replace("text-slate-500", "text-white");
+          txtLux.classList.remove("dark:text-slate-400");
+          txtFStop.classList.replace("text-white", "text-slate-500");
+          txtFStop.classList.add("dark:text-slate-400");
+
+          boxFStop.classList.add("hidden");
+          boxLux.classList.remove("hidden");
+
+          outFwd.classList.add("hidden");
+          outInv.classList.remove("hidden");
+        }
+        calculateAll();
+      }
 
       function calculateAll() {
-        const N_str = document.getElementById("inputN").value;
         const t_str = document.getElementById("inputT").value;
         const S_str = document.getElementById("inputS").value;
-
-        const N_aperture = parseFloat(N_str);
         const t_shutter = parseFraction(t_str);
         const S_iso = parseFloat(S_str);
-
         const outL = document.getElementById("outL");
-        const outEV = document.getElementById("outEV");
-        const outLux = document.getElementById("outLux");
-        const outFC = document.getElementById("outFC");
 
-        if (
-          isNaN(N_aperture) ||
-          isNaN(t_shutter) ||
-          isNaN(S_iso) ||
-          N_aperture <= 0 ||
-          t_shutter <= 0 ||
-          S_iso <= 0
-        ) {
-          outL.innerText = "--";
-          outEV.innerText = "--";
-          outLux.innerText = "--";
-          outFC.innerText = "--";
-          currentCalculatedData = null;
-          return;
+        let n_aperture, lux_calibrated, fc_calibrated, ev_final, ev_2digits;
+
+        if (isForwardMode) {
+          // ==========================================
+          // โหมด 1: คำนวณเดินหน้า (รู้ F-Stop หา Lux)
+          // ==========================================
+          n_aperture = parseFloat(document.getElementById("inputN").value);
+          if (
+            isNaN(n_aperture) ||
+            isNaN(t_shutter) ||
+            isNaN(S_iso) ||
+            n_aperture <= 0 ||
+            t_shutter <= 0 ||
+            S_iso <= 0
+          )
+            return clearOutputs();
+
+          const insideLog = Math.pow(n_aperture, 2) / t_shutter;
+          ev_final = 3.322 * Math.log10(insideLog);
+          ev_2digits = parseFloat(ev_final.toFixed(2));
+
+          fc_calibrated = (25 * Math.pow(n_aperture, 2)) / (t_shutter * S_iso);
+          lux_calibrated = fc_calibrated * 10.76;
+
+          // พ่นค่าโหมด 1
+          document.getElementById("outFwdEV").innerText = ev_2digits.toFixed(2);
+          document.getElementById("outFwdLux").innerText =
+            lux_calibrated.toFixed(2);
+          document.getElementById("outFwdFC").innerText =
+            fc_calibrated.toFixed(2);
+        } else {
+          // ==========================================
+          // โหมด 2: คำนวณย้อนกลับ (รู้ Lux หา F-Stop)
+          // ==========================================
+          lux_calibrated = parseFloat(
+            document.getElementById("inputLux").value,
+          );
+          if (
+            isNaN(lux_calibrated) ||
+            isNaN(t_shutter) ||
+            isNaN(S_iso) ||
+            lux_calibrated <= 0 ||
+            t_shutter <= 0 ||
+            S_iso <= 0
+          )
+            return clearOutputs();
+
+          n_aperture = Math.sqrt((lux_calibrated * t_shutter * S_iso) / 269);
+          fc_calibrated = lux_calibrated / 10.76;
+
+          const insideLog = Math.pow(n_aperture, 2) / t_shutter;
+          ev_final = 3.322 * Math.log10(insideLog);
+          ev_2digits = parseFloat(ev_final.toFixed(2));
+
+          // พ่นค่าโหมด 2
+          document.getElementById("outInvN").innerText = n_aperture.toFixed(2);
+          document.getElementById("outInvEV").innerText = ev_2digits.toFixed(2);
+          document.getElementById("outInvFC").innerText =
+            fc_calibrated.toFixed(2);
         }
 
-        // คำนวณตามสูตรแสงถ่ายภาพ
-        const inverseT = 1 / t_shutter;
-        const ev_part1 = Math.log(inverseT) / Math.log(2);
-        const ev_part2 = Math.log(N_aperture) / Math.log(Math.sqrt(2));
-        const ev_part3 = Math.log(S_iso / 100) / Math.log(2);
-        const ev_value = ev_part1 + ev_part2 - ev_part3;
+        // คำนวณค่า L ร่วมกัน
+        const L_luminance = (Math.pow(2, ev_2digits) * K_constant) / S_iso;
+        outL.innerText = L_luminance.toFixed(2);
 
-        const lux_value = (Math.pow(N_aperture, 2) * 250) / (t_shutter * S_iso);
-        const fc_value = lux_value * 0.0925;
-        const L_luminance =
-          (Math.pow(N_aperture, 2) * K_constant) / (t_shutter * S_iso);
-
-        // พ่นแสดงผล
-        outEV.innerText =
-          isNaN(ev_value) || !isFinite(ev_value) ? "--" : ev_value.toFixed(1);
-        outLux.innerText =
-          isNaN(lux_value) || !isFinite(lux_value)
-            ? "--"
-            : Math.round(lux_value).toLocaleString();
-        outFC.innerText =
-          isNaN(fc_value) || !isFinite(fc_value) ? "--" : fc_value.toFixed(1);
-        outL.innerText =
-          isNaN(L_luminance) || !isFinite(L_luminance)
-            ? "--"
-            : L_luminance.toFixed(2);
-
-        // เซฟค่าเข้าตัวถือข้อมูล global เผื่อรอกดเซฟ
+        // แพ็กข้อมูลเตรียมลงประวัติ
         currentCalculatedData = {
-          n: N_aperture.toFixed(1),
+          mode: isForwardMode ? "หาความสว่าง" : "หารูรับแสง",
+          n: n_aperture.toFixed(2),
           t: t_str,
           s: S_iso,
-          ev: ev_value.toFixed(1),
-          lux: Math.round(lux_value).toLocaleString(),
-          fc: fc_value.toFixed(1),
+          ev: ev_2digits.toFixed(2),
+          lux: lux_calibrated.toFixed(2),
+          fc: fc_calibrated.toFixed(2),
           cd: L_luminance.toFixed(2),
         };
 
-        // อัปเดตเกจ์แถบสี 3 เฟส
+        // แถบเกจ์สี
         const barUnder = document.getElementById("barUnder");
         const barOpt = document.getElementById("barOpt");
         const barOver = document.getElementById("barOver");
         const statusText = document.getElementById("lightStatusText");
 
-        if (ev_value < 5.0) {
+        if (ev_final < 5.0) {
           barUnder.style.opacity = "1";
           barOpt.style.opacity = "0.2";
           barOver.style.opacity = "0.2";
           statusText.innerText = "🔵 สภาพแสงสลัว (Low Light / Under Exposure)";
           statusText.className =
             "text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider";
-        } else if (ev_value > 13.0) {
+        } else if (ev_final > 13.0) {
           barUnder.style.opacity = "0.2";
           barOpt.style.opacity = "0.2";
           barOver.style.opacity = "1";
-          statusText.innerText =
-            "🔴 แสงจ้าเกินไป (Overcast / Harsh Over Exposure)";
+          statusText.innerText = "🔴 แสงจ้าเกินไป (Harsh Over Exposure)";
           statusText.className =
             "text-[10px] font-bold text-red-400 mt-1 uppercase tracking-wider";
         } else {
@@ -506,9 +625,19 @@
         }
       }
 
-      // 🌟 ระบบจัดการโครงข่ายฝั่งประวัติข้อมูล (History Log System)
+      function clearOutputs() {
+        document.getElementById("outFwdEV").innerText = "--";
+        document.getElementById("outFwdLux").innerText = "--";
+        document.getElementById("outFwdFC").innerText = "--";
+        document.getElementById("outInvN").innerText = "--";
+        document.getElementById("outInvEV").innerText = "--";
+        document.getElementById("outInvFC").innerText = "--";
+        document.getElementById("outL").innerText = "--";
+        currentCalculatedData = null;
+      }
+
       function loadHistoryFromStorage() {
-        const stored = localStorage.getItem("clumsyz_light_logs");
+        const stored = localStorage.getItem("clumsyz_v32_logs");
         if (stored) {
           historyLogs = JSON.parse(stored);
         } else {
@@ -519,83 +648,64 @@
 
       function saveToHistory() {
         if (!currentCalculatedData) return;
-
-        // สร้างโครงสร้าง Object มัดแพ็กข้อมูลรวมกันตามแผนก
-        const logEntry = {
-          id: Date.now(),
-          ...currentCalculatedData,
-        };
-
-        // ยัดข้อมูลใส่หัวแถวอาร์เรย์ (ข้อมูลล่าสุดขึ้นก่อน)
+        const logEntry = { id: Date.now(), ...currentCalculatedData };
         historyLogs.unshift(logEntry);
-
-        // สั่งเขียนบันทึกลงหน่วยความจำของเครื่อง (Local Storage ถาวร)
-        localStorage.setItem("clumsyz_light_logs", JSON.stringify(historyLogs));
-
-        // สั่งอัปเดตวาดตารางใหม่บนหน้าเว็บ UI
+        localStorage.setItem("clumsyz_v32_logs", JSON.stringify(historyLogs));
         renderHistoryTable();
       }
 
       function deleteLogEntry(id) {
         historyLogs = historyLogs.filter((entry) => entry.id !== id);
-        localStorage.setItem("clumsyz_light_logs", JSON.stringify(historyLogs));
+        localStorage.setItem("clumsyz_v32_logs", JSON.stringify(historyLogs));
         renderHistoryTable();
       }
 
       function clearAllHistory() {
-        if (
-          confirm("คุณต๋องต้องการล้างข้อมูลประวัติค่าแสงออกทั้งหมดจริงหรือไม่?")
-        ) {
+        if (confirm("ล้างข้อมูลบันทึกทั้งหมดจริงหรือไม่?")) {
           historyLogs = [];
-          localStorage.removeItem("clumsyz_light_logs");
+          localStorage.removeItem("clumsyz_v32_logs");
           renderHistoryTable();
         }
       }
 
+      document.addEventListener("DOMContentLoaded", function () {
+        loadHistoryFromStorage();
+        calculateAll();
+      });
+
       function renderHistoryTable() {
         const tbody = document.getElementById("historyTableBody");
-        tbody.innerHTML = ""; // เคลียร์ตารางเก่าก่อนวาดใหม่
-
+        tbody.innerHTML = "";
         if (historyLogs.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 italic font-medium">// ยังไม่มีข้อมูลประวัติการวัดแสงสะสมในคลังข้อมูล //</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 italic font-medium">// ยังไม่มีข้อมูลประวัติคลังข้อมูล //</td></tr>`;
           return;
         }
+        historyLogs.forEach((log) => {
+          // สร้าง Badge บอกโหมด
+          const badgeMode =
+            log.mode === "หาความสว่าง"
+              ? `<span class="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-400 py-1 px-2 rounded-md text-[9px] uppercase">หา Lux</span>`
+              : `<span class="bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-400 py-1 px-2 rounded-md text-[9px] uppercase">หา F-Stop</span>`;
 
-        historyLogs.forEach((log, index) => {
           const tr = document.createElement("tr");
           tr.className =
             "hover:bg-slate-100/50 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-300 transition-colors";
           tr.innerHTML = `
-                    <td class="py-3 px-4 text-center font-mono text-slate-400">${historyLogs.length - index}</td>
-                    <td class="py-3 px-4 font-mono">f/${log.n}</td>
-                    <td class="py-3 px-4 font-mono">${log.t}</td>
-                    <td class="py-3 px-4 font-mono">${log.s}</td>
-                    <td class="py-3 px-4 text-indigo-500 dark:text-indigo-400 font-extrabold text-sm">${log.ev}</td>
-                    <td class="py-3 px-4 font-mono">${log.lux}</td>
-                    <td class="py-3 px-4 font-mono">${log.fc}</td>
-                    <td class="py-3 px-4 text-teal-500 dark:text-teal-400 font-extrabold text-sm">${log.cd}</td>
-                    <td class="py-3 px-4 text-center">
-                        <button onclick="deleteLogEntry(${log.id})" class="text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">
-                            ลบ
-                        </button>
-                    </td>
-                `;
+            <td class="py-3 px-4 text-center font-mono">${badgeMode}</td>
+            <td class="py-3 px-4 text-indigo-500 dark:text-indigo-400 font-extrabold text-sm">f/${log.n}</td>
+            <td class="py-3 px-4 font-mono">${log.t}</td>
+            <td class="py-3 px-4 font-mono">${log.s}</td>
+            <td class="py-3 px-4 font-mono font-bold">${log.lux}</td>
+            <td class="py-3 px-4 font-mono">${log.fc}</td>
+            <td class="py-3 px-4 font-mono">${log.ev}</td>
+            <td class="py-3 px-4 text-teal-500 dark:text-teal-400 font-extrabold text-sm">${log.cd}</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="deleteLogEntry(${log.id})" class="text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">ลบ</button>
+            </td>
+          `;
           tbody.appendChild(tr);
         });
       }
-
-      // เรียกสแตนด์บายดึงประวัติตั้งแต่ครั้งแรกที่โหลดเว็บบูทอัป
-      loadHistoryFromStorage();
-      calculateAll();
-    </script>
-    <script src="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.js"></script>
-    <script>
-      AOS.init({
-        duration: 700,
-        easing: "ease-out-cubic",
-        once: true,
-        offset: 120,
-      });
     </script>
   </body>
 </html>
