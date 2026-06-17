@@ -6,29 +6,48 @@
     <title>Photography Light Master | Clumsyz System v32.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+      // บรรทัดที่ 9: ตั้งค่าให้ Tailwind เปิดใช้งานโหมดมืด (Dark Mode) โดยอ้างอิงจากคลาสที่แปะอยู่บนแท็ก html
       tailwind.config = { darkMode: "class" };
+      // บรรทัดที่ 10: ปิดแท็กสคริปต์ตั้งค่า Tailwind
     </script>
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;600;800&family=Sarabun:wght=400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
+      :root {
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
       body {
-        font-family: "Plus Jakarta Sans", "Sarabun", sans-serif;
+        font-family: "Inter", "Outfit", "Sarabun", sans-serif;
         transition:
           background-color 0.3s,
           color 0.3s;
       }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      .font-display {
+        font-family: "Outfit", "Inter", sans-serif;
+      }
+
       .glass-panel {
         background: rgba(255, 255, 255, 0.85);
         backdrop-filter: blur(20px);
         border: 1px solid rgba(255, 255, 255, 0.4);
       }
+
       .dark .glass-panel {
         background: rgba(30, 41, 59, 0.7);
         border: 1px solid rgba(255, 255, 255, 0.05);
       }
-      /* สไตล์สำหรับปุ่ม Swipe Switch */
+
       .switch-toggle {
         position: relative;
         display: flex;
@@ -38,21 +57,24 @@
         cursor: pointer;
         user-select: none;
       }
+
       .dark .switch-toggle {
         background-color: #1e293b;
       }
+
       .switch-bg {
         position: absolute;
         top: 4px;
         bottom: 4px;
         width: calc(50% - 4px);
-        background-color: #6366f1; /* สี Indigo-500 */
+        background-color: #6366f1;
         border-radius: 9999px;
         transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         box-shadow:
           0 4px 6px -1px rgba(0, 0, 0, 0.1),
           0 2px 4px -1px rgba(0, 0, 0, 0.06);
       }
+
       .switch-text {
         flex: 1;
         text-align: center;
@@ -74,10 +96,6 @@
             class="text-3xl font-[800] text-slate-900 dark:text-white mb-2 italic"
           >
             Exposure Calculator Pro
-            <span
-              class="text-indigo-600 dark:text-indigo-400 text-sm font-black not-italic ml-2"
-              >v32.0</span
-            >
           </h1>
           <p
             class="text-slate-500 dark:text-slate-400 font-medium italic underline decoration-indigo-200 uppercase tracking-tighter text-xs"
@@ -96,7 +114,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div
-          class="glass-panel rounded-[2.5rem] p-8 shadow-xl shadow-slate-200/50 dark:shadow-none border-t-4 border-t-indigo-500 flex flex-col justify-between"
+          class="glass-panel rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none border-t-4 border-t-indigo-500 flex flex-col justify-between"
         >
           <div>
             <div class="flex items-center gap-3 mb-6">
@@ -133,7 +151,7 @@
               <div id="boxInputFStop">
                 <label
                   class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
-                  >N : รูรับแสง (F-Stop)</label
+                  >รูรับแสง (F-Stop) Stop</label
                 >
                 <input
                   type="number"
@@ -148,7 +166,7 @@
               <div id="boxInputLux" class="hidden">
                 <label
                   class="block text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2 ml-1"
-                  >E : ความสว่างแสงตกกระทบ (LUX)</label
+                  >ความสว่างแสงตกกระทบ (Illuminance) Lux</label
                 >
                 <input
                   type="number"
@@ -160,24 +178,24 @@
                 />
               </div>
 
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label
-                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                    >t : Speed Shutter</label
+                    class="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 leading-tight"
+                    >ความเร็วชัตเตอร์ (Speed Shutter) Stop</label
                   >
                   <input
                     type="text"
                     id="inputT"
                     value="1/50"
                     oninput="calculateAll()"
-                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 text-base sm:text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
                   />
                 </div>
                 <div>
                   <label
-                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1"
-                    >S : ความไวแสง (ISO)</label
+                    class="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 leading-tight"
+                    >ความไวแสง (ISO)</label
                   >
                   <input
                     type="number"
@@ -185,7 +203,35 @@
                     value="100"
                     step="50"
                     oninput="calculateAll()"
-                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 text-base sm:text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 leading-tight"
+                    >CRI (Color Rendering Index)</label
+                  >
+                  <input
+                    type="number"
+                    id="inputCRI"
+                    value="1"
+                    step="1"
+                    oninput="calculateAll()"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 text-base sm:text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1 leading-tight"
+                    >อุณหภูมิสีของแสง (Correlated Color Temperature) Kelvin
+                  </label>
+                  <input
+                    type="number"
+                    id="inputCCT"
+                    value="5600"
+                    step="50"
+                    oninput="calculateAll()"
+                    class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 sm:px-5 py-3 sm:py-4 text-base sm:text-lg font-bold outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -194,7 +240,7 @@
         </div>
 
         <div
-          class="bg-slate-900 rounded-[2.5rem] p-10 shadow-2xl text-white relative overflow-hidden flex flex-col justify-between"
+          class="bg-slate-900 rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-8 lg:p-10 shadow-2xl text-white relative overflow-hidden flex flex-col justify-between"
         >
           <div
             class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16 blur-3xl"
@@ -217,12 +263,12 @@
                 <p
                   class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
                 >
-                  Exposure Value (EV)
+                  ค่าชดเชยแสง (Exposure Value) EV
                 </p>
                 <div class="flex items-baseline gap-2 mb-2">
                   <span
                     id="outFwdEV"
-                    class="text-7xl font-black text-white tracking-tighter"
+                    class="text-5xl sm:text-7xl font-black text-white tracking-tighter"
                     >--</span
                   >
                   <span
@@ -243,7 +289,7 @@
                   <div class="flex items-baseline gap-2">
                     <span
                       id="outFwdLux"
-                      class="text-4xl font-bold text-white tracking-tighter"
+                      class="text-3xl sm:text-4xl font-bold text-white tracking-tighter"
                       >--</span
                     >
                     <span class="text-slate-400 text-xs font-medium">Lux</span>
@@ -253,12 +299,12 @@
                   <p
                     class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
                   >
-                    ความสว่าง (FC)
+                    ความสว่าง (Foot-Candle) FC
                   </p>
                   <div class="flex items-baseline gap-2">
                     <span
                       id="outFwdFC"
-                      class="text-4xl font-bold text-amber-400 tracking-tighter"
+                      class="text-3xl sm:text-4xl font-bold text-amber-400 tracking-tighter"
                       >--</span
                     >
                     <span class="text-amber-500/80 text-xs font-medium"
@@ -274,16 +320,16 @@
                 <p
                   class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1"
                 >
-                  Calculated Aperture (F-Stop)
+                  รูรับแสง (F-Stop) Stop
                 </p>
                 <div class="flex items-baseline gap-2 mb-2">
                   <span
-                    class="text-4xl font-extrabold text-indigo-300 tracking-tighter"
+                    class="text-3xl sm:text-4xl font-extrabold text-indigo-300 tracking-tighter"
                     >f/</span
                   >
                   <span
                     id="outInvN"
-                    class="text-7xl font-black text-white tracking-tighter"
+                    class="text-5xl sm:text-7xl font-black text-white tracking-tighter"
                     >--</span
                   >
                 </div>
@@ -295,12 +341,12 @@
                   <p
                     class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
                   >
-                    Exposure Value (EV)
+                    ค่าชดเชยแสง (Exposure Value) EV
                   </p>
                   <div class="flex items-baseline gap-2">
                     <span
                       id="outInvEV"
-                      class="text-4xl font-bold text-white tracking-tighter"
+                      class="text-3xl sm:text-4xl font-bold text-white tracking-tighter"
                       >--</span
                     >
                     <span class="text-slate-400 text-xs font-medium">EV</span>
@@ -310,12 +356,12 @@
                   <p
                     class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1"
                   >
-                    ความสว่าง (FC)
+                    ความสว่าง (Foot-Candle) FC
                   </p>
                   <div class="flex items-baseline gap-2">
                     <span
                       id="outInvFC"
-                      class="text-4xl font-bold text-amber-400 tracking-tighter"
+                      class="text-3xl sm:text-4xl font-bold text-amber-400 tracking-tighter"
                       >--</span
                     >
                     <span class="text-amber-500/80 text-xs font-medium"
@@ -360,12 +406,12 @@
               <p
                 class="text-[10px] font-black text-teal-400 uppercase tracking-widest mb-1"
               >
-                L : ความสว่างพื้นผิววัตถุ (Luminance)
+                ความสว่างพื้นผิววัตถุ (Candela per square meter)
               </p>
               <div class="flex items-baseline gap-2">
                 <span
                   id="outL"
-                  class="text-5xl font-black text-teal-300 tracking-tighter"
+                  class="text-4xl sm:text-5xl font-black text-teal-300 tracking-tighter"
                   >--</span
                 >
                 <span
@@ -421,6 +467,7 @@
               <tr
                 class="bg-slate-100 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-black uppercase border-b border-slate-200 dark:border-slate-800 tracking-wider"
               >
+                <th class="py-4 px-4 text-center">ชื่อรายการ</th>
                 <th class="py-4 px-4 text-center">โหมดที่ใช้</th>
                 <th
                   class="py-4 px-4 text-indigo-500 dark:text-indigo-400 font-black"
@@ -429,6 +476,8 @@
                 </th>
                 <th class="py-4 px-4">Shutter</th>
                 <th class="py-4 px-4">ISO</th>
+                <th class="py-4 px-4">CRI</th>
+                <th class="py-4 px-4">Kelvin</th>
                 <th class="py-4 px-4 font-black">LUX</th>
                 <th class="py-4 px-4">FC</th>
                 <th class="py-4 px-4">EV</th>
@@ -450,81 +499,116 @@
     </div>
 
     <script>
+      // บรรทัดที่ 96: ประกาศค่าคงที่คงกระพันทางการวัดแสงถ่ายภาพ ชื่อ K_constant มีน้ำหนักค่าตัวเลขล็อกไว้ที่ 12.5 เสมอ
       const K_constant = 12.5;
+      // บรรทัดที่ 97: สร้างตัวแปรตระกร้าว่างเปล่าแบบอาร์เรย์ (Array) ชื่อ historyLogs เพื่อใช้เก็บชุดข้อมูลประวัติการกดเซฟแสง
       let historyLogs = [];
+      // บรรทัดที่ 98: สร้างตัวแปรตัวชี้เป้าวัตถุชั่วคราว ชื่อ currentCalculatedData เก็บโครงสร้างข้อมูลที่คำนวณเสร็จสิ้นรอบล่าสุด
       let currentCalculatedData = null;
-      let isForwardMode = true; // ตัวแปรคุมสถานะโหมด
+      // บรรทัดที่ 99: สร้างตัวแปรสถานะแบบบูลีน ชื่อ isForwardMode ค่า true แปลว่าอยู่โหมดปกติหาความสว่าง ถ้า false แปลว่าโหมดผกผันหารูรับแสง
+      let isForwardMode = true;
 
+      // บรรทัดที่ 100: ฟังก์ชันเปลี่ยนสลับสไตล์สีหน้าจอขาวดำ (Dark / Light Mode)
       function toggleTheme() {
+        // ทำการค้นหาแท็กสูงสุดบนรากเอกสารหน้าเว็บ (html) แล้วสั่งคลิกสวิตช์เปิดปิดคลาสที่ชื่อว่า dark สลับไปมา
         document.documentElement.classList.toggle("dark");
       }
 
+      // บรรทัดที่ 101: เครื่องจักรย่อยใช้แกะสลักข้อความรูปเศษส่วนสปีดชัตเตอร์ (เช่น "1/250") แปลงร่างเป็นตัวเลขทศนิยมเลขคณิต (0.004)
       function parseFraction(str) {
+        // บรรทัดที่ 102: เช็คความถูกต้องเบื้องต้น ถ้าตัวแปรข้อความไม่มีเนื้อความส่งมาเลย ให้คืนค่าส่งคำตอบกลับเป็นค่าไม่ใช่ตัวเลข (NaN)
         if (!str) return NaN;
+        // บรรทัดที่ 103: เช็คพิสูจน์เนื้อหาข้อความข้างใน ว่ามีตัวอักษรเครื่องหมายสแลชหรือเครื่องหมายเศษส่วน "/" รวมอยู่ด้วยไหม
         if (str.includes("/")) {
+          // บรรทัดที่ 104: สั่งทำการเอามีดหั่นหักครึ่งตัวหนังสือแบ่งชิ้นงานซ้ายขวาผ่านแกนของเครื่องหมาย "/" ออกเป็นอาร์เรย์เศษและส่วน
           const parts = str.split("/");
+          // บรรทัดที่ 105: จัดการแปลงตัวหนังสือชิ้นแรกและชิ้นสองให้เป็นตัวเลขทศนิยมจริง ๆ แล้วทำการจับมาตั้งหารคณิตศาสตร์ คืนค่ากลับไปใช้งาน
           return parseFloat(parts[0]) / parseFloat(parts[1]);
         }
+        // บรรทัดที่ 106: ถ้าข้อความนั้นไม่ได้ใส่สูตรเศษส่วนทแยงมุมมา (เช่นUserพิมพ์ 2 เฉย ๆ) ก็แปลงเป็นตัวเลขเพียว ๆ ส่งคำตอบกลับเลย
         return parseFloat(str);
       }
 
-      // ฟังก์ชันควบคุมปุ่ม Swipe Switch
+      // บรรทัดที่ 107: ฟังก์ชันหลักในการสไลด์ปุ่มแคปซูล คุมปุ่มเคลื่อนย้าย คอยซ่อน/โชว์ช่องกรอกข้อมูลและแผงรายงานตามโหมดคำนวณปัจจุบัน
       function toggleCalcMode() {
+        // บรรทัดที่ 108: สั่งกลับค่าตัวแปรสลับโหมดจากบวกเป็นลบ จากลบเป็นบวก (เช่น true สลับเป็น false)
         isForwardMode = !isForwardMode;
 
+        // บรรทัดที่ 109: ประกาศตัวแปรชี้เป้าเรียกแอตทริบิวต์อิลิเมนต์ปุ่มก้อนสีม่วงและตัวอักษรกำกับซ้ายขวาบนปุ่มแคปซูลสไลด์
         const switchBg = document.getElementById("switchBg");
         const txtFStop = document.getElementById("txtModeFStop");
         const txtLux = document.getElementById("txtModeLux");
 
+        // บรรทัดที่ 110: ประกาศตัวแปรชี้เป้าเรียกอิลิเมนต์ช่องกรอก และแผงนำเสนอรายงานตัวเลขฝั่งคอลัมน์ขวามาเตรียมพร้อมทำงาน
         const boxFStop = document.getElementById("boxInputFStop");
         const boxLux = document.getElementById("boxInputLux");
         const outFwd = document.getElementById("outPanelForward");
         const outInv = document.getElementById("outPanelInverse");
 
+        // บรรทัดที่ 111: แตกเงื่อนไขตรวจสอบ ถ้าค่าตัวแปรสลับโหมดบอกสถานะว่าอยู่โหมดปกติ (isForwardMode มีค่าเป็นจริง)
         if (isForwardMode) {
-          // สไลด์กลับมาโหมดปกติ (กรอก F-Stop)
+          // บรรทัดที่ 112: สั่งก้อนม่วงขยับย้ายพิกัดแนวนอนกลับมาตำแหน่งเริ่มต้นซ้ายสุดผ่านคำสั่ง CSS TranslateX(0)
           switchBg.style.transform = "translateX(0)";
+          // บรรทัดที่ 113: อัปเดตจัดการสลับสีฟอนต์ตัวอักษรกำกับฝั่งรูรับแสงให้กลายเป็นสีขาวเด่นสะดุดตา
           txtFStop.classList.replace("text-slate-500", "text-white");
           txtFStop.classList.remove("dark:text-slate-400");
+          // บรรทัดที่ 114: ปรับเปลี่ยนสีฟอนต์ตัวอักษรกำกับฝั่งลักซ์แสงตกกระทบให้ซีดจางลงไปอยู่ข้างหลัง
           txtLux.classList.replace("text-white", "text-slate-500");
           txtLux.classList.add("dark:text-slate-400");
 
+          // บรรทัดที่ 115: นำคลาสซ่อนตัวออกไปจากกล่องรับข้อมูล F-Stop เพื่อโชว์ให้เห็นช่องพิมพ์ตัวเลขรูรับแสง
           boxFStop.classList.remove("hidden");
+          // บรรทัดที่ 116: แปะคลาสสั่งซ่อนกล่องรับข้อมูลช่องแสงลักซ์เก็บเข้าลิ้นชักไปก่อน
           boxLux.classList.add("hidden");
 
+          // บรรทัดที่ 117: ปลดล็อคสั่งแสดงแผงรายงานสถิติฝั่งโหมดที่หนึ่ง และสั่งแนบคลาสลึกลับทำการซ่อนแผงโหมดสองย้อนกลับไว้ข้างหลัง
           outFwd.classList.remove("hidden");
           outInv.classList.add("hidden");
+          // บรรทัดที่ 118: แตกเงื่อนไขทางแยกในกรณีที่ตรงกันข้าม (เปลี่ยนเป็นโหมดสลับด้าน Inverse Calculus หารูรับแสง)
         } else {
-          // สไลด์ไปโหมด Inverse (กรอก LUX)
+          // บรรทัดที่ 119: สั่งก้อนม่วงขยับเลื่อนสไลด์สลับตำแหน่งพุ่งข้ามฟากไปจอดฝั่งขวามือขวาสุดด้วยแรง CSS TranslateX(100%)
           switchBg.style.transform = "translateX(100%)";
+          // บรรทัดที่ 120: พลิกแพลงสลับสีตัวอักษรฝั่งขวาลักซ์แสงให้กลับมาเรืองแสงสว่างสีขาวโพลนเด่นชัดเหนือพื้นม่วง
           txtLux.classList.replace("text-slate-500", "text-white");
           txtLux.classList.remove("dark:text-slate-400");
+          // บรรทัดที่ 121: ถอดสีตัวหนังสือฝั่งรูรับแสงให้หม่นจางกลายเป็นสีเทาซีดจางหลบฉากไป
           txtFStop.classList.replace("text-white", "text-slate-500");
           txtFStop.classList.add("dark:text-slate-400");
 
+          // บรรทัดที่ 122: แปะคลาสสั่งซ่อนช่องรับข้อมูลรูรับแสง F-Stop และปลดคลาสสั่งซ่อนช่องรับค่าลักซ์เพื่อดึงขึ้นมาให้ผู้ใช้พิมพ์แทน
           boxFStop.classList.add("hidden");
           boxLux.classList.remove("hidden");
 
+          // บรรทัดที่ 123: สั่งซ่อนแผงรายงานสถิติปกติโหมดแรก และดึงเอาแผงนำเสนอรายงานโหมดสองคำนวณย้อนกลับขึ้นมาโชว์บนหน้าจอ
           outFwd.classList.add("hidden");
           outInv.classList.remove("hidden");
         }
+        // บรรทัดที่ 124: เมื่อทำกระบวนการจัดสลับสับเปลี่ยนหน้าตาโหมดเสร็จแล้ว ให้ยิงกระตุ้นสั่งลุยฟังก์ชันหลักคำนวณใหม่รอบตัวทันที
         calculateAll();
       }
 
+      // บรรทัดที่ 125: มหาเครื่องจักรกลสมองส่วนประมวลผลหลัก ทำหน้าที่ควักตัวเลขใน Box มาวิเคราะห์คำนวณสูตรคณิตศาสตร์แสงฟิสิกส์กล้อง
       function calculateAll() {
+        // บรรทัดที่ 126: วิ่งไปล้วงเนื้อข้อความจากกล่องสปีดชัตเตอร์ และกล่องความไวแสง ISO มาเก็บในตัวแปรข้อความหลังบ้าน
         const t_str = document.getElementById("inputT").value;
         const S_str = document.getElementById("inputS").value;
+        // บรรทัดที่ 127: ส่งเนื้อความชัตเตอร์ไปเค้นผ่านเครื่องจักรย่อยดัดแปลงร่างเป็นเลขทศนิยม และแปลงร่างISOให้เป็นตัวเลขแท้ ๆ
         const t_shutter = parseFraction(t_str);
         const S_iso = parseFloat(S_str);
+        // บรรทัดที่ 128: วิ่งไปจับแท็กพื้นที่ข้อความที่มี id ว่า outL เพื่อเตรียมรอพ่นค่าความสว่างพื้นผิวตัววัตถุ
         const outL = document.getElementById("outL");
 
+        // บรรทัดที่ 129: ประกาศจัดเตรียมกลุ่มตัวแปรเปล่าสำหรับเก็บคำตอบสมการ ได้แก่ รูรับแสง, ลักซ์แสง, ฟุตแคนเดิล และดัชนีแสง EV
         let n_aperture, lux_calibrated, fc_calibrated, ev_final, ev_2digits;
 
+        // บรรทัดที่ 130: ตรวจสอบแยกแยะเงื่อนไข ถ้าสวิตช์บอกว่ากำลังอยู่ฝั่งการคำนวณเดินหน้าปกติ (isForwardMode == true)
         if (isForwardMode) {
           // ==========================================
           // โหมด 1: คำนวณเดินหน้า (รู้ F-Stop หา Lux)
           // ==========================================
+          // บรรทัดที่ 131: ดึงเลขขนาดรูรับแสงหน้าเลนส์จากช่องรับอินพุต inputN แปลงร่างแปรสภาพเป็นตัวเลขทศนิยม
           n_aperture = parseFloat(document.getElementById("inputN").value);
+          // บรรทัดที่ 132: [ดัก Error ความปลอดภัย] เช็คดูว่าค่าตัวแปรกล้องตัวใดตัวหนึ่งพิมพ์มั่วค้างไว้ หรือติดลบ/มีน้ำหนักเท่ากับศูนย์หรือไม่
           if (
             isNaN(n_aperture) ||
             isNaN(t_shutter) ||
@@ -533,28 +617,37 @@
             t_shutter <= 0 ||
             S_iso <= 0
           )
+            // บรรทัดที่ 133: ถ้าตรวจจับพบว่าข้อมูลมีจุดเน่าพังให้สั่งหยุดกระโดดกลับออกไปฟังก์ชันล้างหน้าจอทันที (Early Return พลัสสกิล Clean Code)
             return clearOutputs();
 
+          // บรรทัดที่ 134: [สูตรฟิสิกส์คณิตศาสตร์แสง 1] เอารูรับแสงยกกำลังสองแล้วหารด้วยสปีดชัตเตอร์เพื่อเก็บเป็นค่าพลังแกนกลางของแสง
           const insideLog = Math.pow(n_aperture, 2) / t_shutter;
+          // บรรทัดที่ 135: [สูตรฟิสิกส์ 2] นำค่าพลังแกนกลางแสงไปหาลอการิทึมฐาน 10 แล้วนำมาคูณสัมประสิทธิ์ 3.322 ถอดมาเป็นค่า Exposure Value (EV)
           ev_final = 3.322 * Math.log10(insideLog);
+          // บรรทัดที่ 136: ดำเนินการตัดเล็มหางเลขฐานทศนิยมที่ยาวเยิ่นเย้อให้ล็อกเหลือคงที่ไว้ที่ความละเอียด 2 ตำแหน่งพองาม
           ev_2digits = parseFloat(ev_final.toFixed(2));
 
+          // บรรทัดที่ 137: [สูตรฟิสิกส์ 3] เข้าสูตรหาค่าน้ำหนักความหนาแน่นความเข้มแสงส่องสว่างดั้งเดิมในมาตราวัดหน่วย Foot-candle (FC)
           fc_calibrated = (25 * Math.pow(n_aperture, 2)) / (t_shutter * S_iso);
+          // บรรทัดที่ 138: [สูตรฟิสิกส์ 4] อัปเกรดขยายขนาดพลังหน่วยของ Foot-candle ขึ้นไปเป็นหน่วยสากลยอดนิยมมาตรา LUX ด้วยการคูณด้วย 10.76
           lux_calibrated = fc_calibrated * 10.76;
 
-          // พ่นค่าโหมด 1
+          // บรรทัดที่ 139: วิ่งส่งค่าประมวลผลของโหมดหนึ่งพ่นกลับขึ้นหน้าจอแสดงผลตามพิกัดไอดีจุดรับของ outFwdEV, outFwdLux, outFwdFC
           document.getElementById("outFwdEV").innerText = ev_2digits.toFixed(2);
           document.getElementById("outFwdLux").innerText =
             lux_calibrated.toFixed(2);
           document.getElementById("outFwdFC").innerText =
             fc_calibrated.toFixed(2);
+          // บรรทัดที่ 140: ทางแยกเงื่อนไขฝั่งตรงข้ามในกรณีที่ตัวระบบสับโหมดไปทำสูตรผกผันย้อนรอยอารยธรรม (หารูรับแสงบนเลนส์)
         } else {
           // ==========================================
           // โหมด 2: คำนวณย้อนกลับ (รู้ Lux หา F-Stop)
           // ==========================================
+          // บรรทัดที่ 141: วิ่งไปกวาดค่าตัวเลขจากช่องความสว่างสภาพแวดล้อมป้ายแสงลักซ์อินพุตมาเก็บไว้ที่ตัวแปรหลังบ้าน
           lux_calibrated = parseFloat(
             document.getElementById("inputLux").value,
           );
+          // บรรทัดที่ 142: [ดัก Error ความปลอดภัย] พิสูจน์ตรวจสอบตัวเลขอินพุตผกผันว่าพิมพ์เลขถูกต้องปลอดภัย ไม่มีติดลบหรือเท่ากับศูนย์
           if (
             isNaN(lux_calibrated) ||
             isNaN(t_shutter) ||
@@ -563,69 +656,90 @@
             t_shutter <= 0 ||
             S_iso <= 0
           )
+            // บรรทัดที่ 143: หากเจอช่องโหว่ข้อมูลพัง มอบคำสั่ง Early Return สั่งดีดตัวยุติกระบวนการกระโดดหนีไปเคลียร์กระดานผลลัพธ์
             return clearOutputs();
 
+          // บรรทัดที่ 144: [สูตรฟิสิกส์ถอดรากย้อนกลับ] ดำเนินการแกะสูตรรูรับแสงด้วยการนำ ลักซ์มาคูณความเร็วชัตเตอร์และISO หารตัวแปรคงที่ 269 แล้วจับถอดรากที่สอง (Math.sqrt)
           n_aperture = Math.sqrt((lux_calibrated * t_shutter * S_iso) / 269);
+          // บรรทัดที่ 145: ทอนหน่วยสัดส่วนความสว่างแสงลักซ์ย้อนกลับมาฝั่งฟุตแคนเดิลดั้งเดิมด้วยการจับหารด้วยค่า 10.76
           fc_calibrated = lux_calibrated / 10.76;
 
+          // บรรทัดที่ 146: ถอดสูตรรวบรวมหาความสัมพันธ์ของระดับดัชนีแสง EV ประจำโหมดผกผันโดยใช้ล็อกฐาน 10 เช่นเดียวกับสูตรปกติ
           const insideLog = Math.pow(n_aperture, 2) / t_shutter;
           ev_final = 3.322 * Math.log10(insideLog);
           ev_2digits = parseFloat(ev_final.toFixed(2));
 
-          // พ่นค่าโหมด 2
+          // บรรทัดที่ 147: ส่งผลลัพธ์การย้อนรอยสูตรเลขตัวแปรขนาดรูรับแสง F-Stop และค่าอื่น ๆ ขึ้นรายงานสดฝั่งหน้าบ้านโหมดอินเวอร์ส
           document.getElementById("outInvN").innerText = n_aperture.toFixed(2);
           document.getElementById("outInvEV").innerText = ev_2digits.toFixed(2);
           document.getElementById("outInvFC").innerText =
             fc_calibrated.toFixed(2);
         }
 
-        // คำนวณค่า L ร่วมกัน
+        // บรรทัดที่ 148: [สูตรฟิสิกส์คำนวณร่วมกัน] หาค่าความจ้าแสงสะท้อนที่ผิวนอกวัตถุจริง (Luminance) โดยเอาเลข 2 ยกกำลังค่า EV คูณสัมประสิทธิ์ K หาร ISO
         const L_luminance = (Math.pow(2, ev_2digits) * K_constant) / S_iso;
+        // บรรทัดที่ 149: นำตัวเลขสรุปสะท้อนผิววัตถุมาตรล็อกสัดส่วนพ่นกลับขึ้นแท็กข้อความรายงานบนหน้าเว็บเป็นหน่วยแคนเดลาต่อตารางเมตร
         outL.innerText = L_luminance.toFixed(2);
 
-        // แพ็กข้อมูลเตรียมลงประวัติ
+        // บรรทัดที่ 150: บันทึกแพ็กห่อชุดข้อมูลที่คำนวณเสร็จเรียบร้อยสดร้อนรอบนี้มัดรวมกันเป็นก้อน Object ใส่โครงสร้างตัวแปรชั่วคราว
+        const criValue = parseFloat(document.getElementById("inputCRI").value);
+        const cctValue = parseFloat(document.getElementById("inputCCT").value);
+
         currentCalculatedData = {
           mode: isForwardMode ? "หาความสว่าง" : "หารูรับแสง",
           n: n_aperture.toFixed(2),
           t: t_str,
           s: S_iso,
+          cri: isNaN(criValue) ? "-" : criValue,
+          kelvin: isNaN(cctValue) ? "-" : cctValue,
           ev: ev_2digits.toFixed(2),
           lux: lux_calibrated.toFixed(2),
           fc: fc_calibrated.toFixed(2),
           cd: L_luminance.toFixed(2),
         };
 
-        // แถบเกจ์สี
+        // บรรทัดที่ 151: ประกาศตัวแปรเรียกอ้างอิงชุดแผงขีดเกจ์กราฟฟิกแถบสี 3 ช่วง และกล่องป้ายกำกับข้อความรายงานประเมินความแรงแสง
         const barUnder = document.getElementById("barUnder");
         const barOpt = document.getElementById("barOpt");
         const barOver = document.getElementById("barOver");
         const statusText = document.getElementById("lightStatusText");
 
+        // บรรทัดที่ 152: แตกแขนงตรรกะประเมินผลความเสี่ยงแสง (เหมือนดัก Try-Catch) เงื่อนไขแรก: ถ้าเกิดว่าดัชนีแสงคิดออกมาได้ต่ำเตี้ยเรี่ยดินกว่า 5.0 EV
         if (ev_final < 5.0) {
+          // บรรทัดที่ 153: ไฮไลท์เร่งพลังความเข้มข้นขีดสีฟ้าช่องสลัวให้สว่างโร่ (opacity = 1) และสั่งดร็อปสีช่องอื่นให้มืดหม่นลงไป (opacity = 0.2)
           barUnder.style.opacity = "1";
           barOpt.style.opacity = "0.2";
           barOver.style.opacity = "0.2";
+          // บรรทัดที่ 154: พิมพ์ตัวอักษรบรรยายสถานการณ์เตือนผู้ใช้ว่าเป็นสภาวะแสงมืดสลัว Under Exposure พร้อมปรับกลุ่มสีฟอนต์ตัวอักษรเป็นสีฟ้าชวนเหงา
           statusText.innerText = "🔵 สภาพแสงสลัว (Low Light / Under Exposure)";
           statusText.className =
             "text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider";
+          // บรรทัดที่ 155: เงื่อนไขทางเลือกที่สอง: หากน้ำหนักดัชนีแสงคิดคำนวณความรุนแรงแสงทะลุขีดพุ่งทะยานเกิน 13.0 EV
         } else if (ev_final > 13.0) {
+          // บรรทัดที่ 156: สั่งดร็อปแผงความสว่างขีดช่องอื่นให้หม่นจางลงไป และเปิดเร่งไฟแผงขีดช่องขวาสุดสีแดงแจ้งเตือนวิกฤตอันตรายให้สว่างเต็มที่
           barUnder.style.opacity = "0.2";
           barOpt.style.opacity = "0.2";
           barOver.style.opacity = "1";
+          // บรรทัดที่ 157: พิมพ์รายงานสถานการณ์เตือนผู้ใช้ระบบว่าเป็นสภาวะแสงแดดแผดเผาจ้าจนกระเจิง Over Exposure และเปลี่ยนฟอนต์ป้ายข้อความเป็นสีแดงเพลิง
           statusText.innerText = "🔴 แสงจ้าเกินไป (Harsh Over Exposure)";
           statusText.className =
             "text-[10px] font-bold text-red-400 mt-1 uppercase tracking-wider";
+          // บรรทัดที่ 158: ทางออกสภาวะสุดท้ายที่สวยงาม: ถ้าน้ำหนักแสงตกอยู่ในเกณฑ์พื้นที่เซฟโซนความสมดุลกำลังเหมาะเจาะพอดี (ระหว่าง 5 ถึง 13 EV)
         } else {
+          // บรรทัดที่ 159: ดร็อปพลังแถบสีฟ้าและสีแดงข้าง ๆ ให้มืดมิดลงไป และระเบิดพลังความเรืองแสงให้ขีดแกนกลางสีเขียวสว่างสดใสเป็นธรรมชาติ
           barUnder.style.opacity = "0.2";
           barOpt.style.opacity = "1";
           barOver.style.opacity = "0.2";
+          // บรรทัดที่ 160: พิมพ์ข้อความรายงานความสำเร็จยินดีด้วยสภาพแสงในกองถ่ายของคุณสมบูรณ์แบบปลอดภัยพร้อมกดชัตเตอร์ พร้อมจัดสีฟอนต์สีเขียวสดชื่น
           statusText.innerText = "🟢 ระดับแสงปลอดภัย (Optimal Studio Exposure)";
           statusText.className =
             "text-[10px] font-bold text-green-400 mt-1 uppercase tracking-wider";
         }
       }
 
+      // บรรทัดที่ 161: ฟังก์ชันขจัดปัดเป่าขยะข้อมูลบนจอ สั่งเคลียร์และรีเซ็ตล้างตัวเลขกระดานคำตอบทั้งหมดให้กลายเป็นเครื่องหมายขีดคู่ไร้ราคาเวลาพิมพ์เลขมั่ว
       function clearOutputs() {
+        document.getElementById("outPanelForward");
         document.getElementById("outFwdEV").innerText = "--";
         document.getElementById("outFwdLux").innerText = "--";
         document.getElementById("outFwdFC").innerText = "--";
@@ -633,79 +747,156 @@
         document.getElementById("outInvEV").innerText = "--";
         document.getElementById("outInvFC").innerText = "--";
         document.getElementById("outL").innerText = "--";
+        // บรรทัดที่ 162: เคลียร์ตระกร้า Object ถือข้อมูลชั่วคราวให้ล้างว่างเปล่ากลายเป็นค่าไม่มีตัวตน (null) เพื่อป้องกันการกดเซฟข้อมูลผิดพลาด
         currentCalculatedData = null;
       }
 
+      // บรรทัดที่ 163: ฟังก์ชันเรียกพลังกู้ชีพคืนชีพประวัติคลังข้อมูลเก่าที่ผู้ใช้เคยเซฟทิ้งไว้ในความทรงจำของเบราว์เซอร์เครื่องคอมพิวเตอร์ (LocalStorage)
       function loadHistoryFromStorage() {
+        // บรรทัดที่ 164: ควักล้วงความทรงจำบราวเซอร์ตามหาชื่อกุญแจความลับกล่องล็อกเกอร์ข้อมูลคลังแสงที่ชื่อ "clumsyz_v32_logs"
         const stored = localStorage.getItem("clumsyz_v32_logs");
+        // บรรทัดที่ 165: ตรรกะคัดกรอง ถ้าตรวจพบว่ามีก้อนประวัติเก่าที่เคยบันทึกคาไว้ในความทรงจำอยู่จริง ๆ ไม่ใช่ตู้ว่างเปล่า
         if (stored) {
+          // บรรทัดที่ 166: ทุบทำลายแปรสภาพร่างข้อความ String ที่บีบอัดไว้ คลี่คลายแตกชิ้นงานคืนร่างกลับมาเป็นอาร์เรย์ Object ด้วย JSON.parse
           historyLogs = JSON.parse(stored);
+          // บรรทัดที่ 167: ในกรณีสภาวะตรงข้ามคือเปิดเครื่องมาครั้งแรกในชีวิตไม่เคยเซฟห่ารากอะไรไว้เลยในตู้ความทรงจำ
         } else {
+          // บรรทัดที่ 168: จัดการสร้างเซตตั้งตระกร้าให้เป็นอาร์เรย์พื้นที่ว่างเปล่าพร้อมรอรับแรงกระแทกจากข้อมูลชุดใหม่
           historyLogs = [];
         }
+        // บรรทัดที่ 169: เมื่อดึงกู้ซากประวัติเก่าขึ้นมาจัดตั้งเข้าที่ทางเรียบร้อย สั่งให้ตารางเรนเดอร์วาดหน้าตาวาดเนื้อความรายงานอัปเดตบนหน้าเว็บทันที
         renderHistoryTable();
       }
 
+      // บรรทัดที่ 170: ฟังก์ชันกดปุ่มยัดข้อมูล สั่งบันทึกข้อมูลผลลัพธ์รอบล่าสุดแทรกลงตระกร้าคลังแสงและฝังตัวล็อกเกอร์ลงหน่วยความจำถาวรบราวเซอร์
       function saveToHistory() {
         if (!currentCalculatedData) return;
-        const logEntry = { id: Date.now(), ...currentCalculatedData };
+
+        const defaultName = `Log ${new Date().toLocaleString("th-TH", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })}`;
+
+        const userName = prompt("ตั้งชื่อรายการสำหรับ Log นี้", defaultName);
+        const logName = (userName && userName.trim()) || defaultName;
+
+        const logEntry = {
+          id: Date.now(),
+          name: logName,
+          ...currentCalculatedData,
+        };
+
         historyLogs.unshift(logEntry);
         localStorage.setItem("clumsyz_v32_logs", JSON.stringify(historyLogs));
         renderHistoryTable();
       }
 
-      function deleteLogEntry(id) {
-        historyLogs = historyLogs.filter((entry) => entry.id !== id);
+      function editLogName(id) {
+        const entry = historyLogs.find((item) => item.id === id);
+        if (!entry) return;
+
+        const newName = prompt("แก้ไขชื่อรายการ", entry.name || "");
+        if (newName === null) return;
+
+        const finalName = newName.trim() || entry.name || "Untitled Log";
+        entry.name = finalName;
+
         localStorage.setItem("clumsyz_v32_logs", JSON.stringify(historyLogs));
         renderHistoryTable();
       }
 
+      function deleteLogEntry(id) {
+        // บรรทัดที่ 177: สั่งกรองคัดกรองล้างตะกร้าคลังประวัติ โดยยอมให้เฉพาะแถวข้อมูลชิ้นที่มีเลขรหัสไอดี "ไม่ตรงกับ" ไอดีเป้าหมายที่เราสั่งลบเท่านั้นให้อยู่ต่อ
+        historyLogs = historyLogs.filter((entry) => entry.id !== id);
+        // บรรทัดที่ 178: จัดแจงนำตระกร้าคลังประวัติชุดใหม่หลังจากหั่นตัวเน่าที่ถูกสั่งลบทิ้งไปแล้ว บีบอัดฝังอัปเดตลงตู้ล็อกเกอร์เบราว์เซอร์ทับค่าเดิมซ้ำอีกรอบ
+        localStorage.setItem("clumsyz_v32_logs", JSON.stringify(historyLogs));
+        // บรรทัดที่ 179: ยิงคำสั่งปลุกตารางหน้าบ้านให้ทำลูปวาดสร้างแถวตารางรายงานผลลัพธ์ชุดใหม่ให้ตรงตาความเป็นจริงบนจอ
+        renderHistoryTable();
+      }
+
+      // บรรทัดที่ 180: ฟังก์ชันปุ่มมหาโหดสีแดง สั่งกดระเบิดทำลายล้างเผาคลังประวัติฐานข้อมูลทิ้งทั้งหมดให้เหี้ยนเตียน
       function clearAllHistory() {
+        // บรรทัดที่ 181: เปิดกล่องข้อความป๊อปอัปแจ้งเตือนระบบ (Confirm Box) ถามความสมัครใจผู้ใช้งานให้แน่ใจว่าจะล้างประวัติจริง ๆ ใช่ไหม
         if (confirm("ล้างข้อมูลบันทึกทั้งหมดจริงหรือไม่?")) {
+          // บรรทัดที่ 182: ชะล้างตะกร้าหลักในแรมระบบให้กลายร่างกลับมาเป็นอาร์เรย์เปล่าว่างเปล่าบริสุทธิ์
           historyLogs = [];
+          // บรรทัดที่ 183: จัดการยิงคำสั่งเผาทำลายกุญแจไขตู้ล็อกเกอร์ในหน่วยความจำเบราว์เซอร์ทิ้งอย่างถาวรไร้ร่องรอย (removeItem)
           localStorage.removeItem("clumsyz_v32_logs");
+          // บรรทัดที่ 184: จัดการสั่งตารางอัปเดตวาดเนื้อหาบนจอ ซึ่งคราวนี้จะแสดงข้อความตู้ว่างเปล่าไร้เงาข้อมูล
           renderHistoryTable();
         }
       }
 
+      // บรรทัดที่ 185: สั่งการพิเศษดักเหตุการณ์ระบบขั้นแรกสุด: "เมื่อไหร่ก็ตามที่โครงสร้างหน้าเว็บโหลดปั้นชิ้นงานขึ้นจอเสร็จสิ้นสมบูรณ์ดีแล้ว"
       document.addEventListener("DOMContentLoaded", function () {
+        // บรรทัดที่ 186: กระตุ้นปลุกฟังก์ชันดึงกู้ชีพฐานข้อมูลเก่าถาวรขึ้นมาบรรจุเข้าเครื่อง และสั่งรันคำนวณรอบแรกโชว์ตัวเลขทันทีตั้งแต่ลืมตาตื่น
         loadHistoryFromStorage();
         calculateAll();
       });
 
+      // บรรทัดที่ 187: มหาฟังก์ชันจิตรกรผู้วาดเขียน จัดโครงสร้างเรนเดอร์สร้างชิ้นงาน HTML <tr> และ <td> พ่นแถวตารางรายงานข้อมูล Log สรุปส่งขึ้นหน้าเว็บ
       function renderHistoryTable() {
+        // บรรทัดที่ 188: ชี้เป้าไปที่จุดรับของไส้ในตารางข้อมูลที่มีตำแหน่ง id ชื่อว่า historyTableBody
         const tbody = document.getElementById("historyTableBody");
+        // บรรทัดที่ 189: สั่งเคลียร์ควักเอาเศษขยะเนื้อความเก่าที่คาอยู่ในรูไส้ในตารางล้างออกให้เกลี้ยงกลายสภาพเป็นเนื้อความว่างเปล่าลุย ๆ ("")
         tbody.innerHTML = "";
+
+        // บรรทัดที่ 190: คัดกรองตรวจเช็คเงื่อนไขความยาวตระกร้าประวัติ ถ้าตรวจสอบพบว่าขนาดเท่ากับศูนย์ (ไม่มีประวัติการเซฟอะไรคาไว้เลย)
         if (historyLogs.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 italic font-medium">// ยังไม่มีข้อมูลประวัติคลังข้อมูล //</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400 dark:text-slate-500 italic font-medium">// ยังไม่มีข้อมูลประวัติคลังข้อมูล //</td></tr>`;
           return;
         }
+
+        // บรรทัดที่ 193: บรรทัดตระการตา ลุยสแกนนำสมาชิกแถว Log ประวัติข้อมูลแต่ละชิ้นในตระกร้ามาวิ่งผ่านกระบวนการวนลูปคลี่คลายทำตารางย่อย (.forEach)
         historyLogs.forEach((log) => {
-          // สร้าง Badge บอกโหมด
+          // บรรทัดที่ 194: สั่งประดิษฐ์ดีไซน์ป้าย Badge สติ๊กเกอร์สีสวยงามด้วยโครงสร้างเงื่อนไขลัด (Ternary Operator)
+          // ถ้าเป็นข้อความ "หาความสว่าง" ให้สลักป้ายสีม่วงเขียนว่า หา Lux แต่ถ้าไม่ใช่ให้สลักสติ๊กเกอร์สีเขียวหัวเป็ดเขียนว่า หา F-Stop
           const badgeMode =
             log.mode === "หาความสว่าง"
               ? `<span class="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-400 py-1 px-2 rounded-md text-[9px] uppercase">หา Lux</span>`
               : `<span class="bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-400 py-1 px-2 rounded-md text-[9px] uppercase">หา F-Stop</span>`;
 
+          // บรรทัดที่ 195: ใช้คำสั่งจอมเวทย์จาวาสคริปต์สั่งคลอดสร้างก้อนแท็กอิลิเมนต์แถวตาราง <tr> ขึ้นมาสด ๆ ในหน่วยความจำแรมระบบ
           const tr = document.createElement("tr");
+          // บรรทัดที่ 196: ใส่คลาสตกแต่งลูกเล่นของ Tailwind ให้แถวข้อมูลมีอนิเมชั่นไฮไลท์สีเทาจาง ๆ สลับพาดผ่านเวลามีคนเอามือถือหรือเมาส์ไปชี้ลอยเหนือตัวหนังสือ
           tr.className =
             "hover:bg-slate-100/50 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-300 transition-colors";
+
+          // บรรทัดที่ 197: บรรทัดยัดสมบัติข้างใน ยิงถล่มเขียนโค้ดไส้ในรหัส HTML บรรจุค่าตัวแปรสถิติลงบล็อก <td> แต่ละช่องของแถว <tr>
+          const logName =
+            log.name ||
+            `Log ${new Date(log.id).toLocaleString("th-TH", { day: "2-digit", month: "2-digit", year: "numeric" })}`;
+
           tr.innerHTML = `
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${logName}</td>
             <td class="py-3 px-4 text-center font-mono">${badgeMode}</td>
             <td class="py-3 px-4 text-indigo-500 dark:text-indigo-400 font-extrabold text-sm">f/${log.n}</td>
             <td class="py-3 px-4 font-mono">${log.t}</td>
             <td class="py-3 px-4 font-mono">${log.s}</td>
+            <td class="py-3 px-4 font-mono">${log.cri ?? "-"}</td>
+            <td class="py-3 px-4 font-mono">${log.kelvin ?? "-"}</td>
             <td class="py-3 px-4 font-mono font-bold">${log.lux}</td>
             <td class="py-3 px-4 font-mono">${log.fc}</td>
             <td class="py-3 px-4 font-mono">${log.ev}</td>
             <td class="py-3 px-4 text-teal-500 dark:text-teal-400 font-extrabold text-sm">${log.cd}</td>
             <td class="py-3 px-4 text-center">
-              <button onclick="deleteLogEntry(${log.id})" class="text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">ลบ</button>
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editLogName(${log.id})" class="bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">แก้ไขชื่อ</button>
+                <button onclick="deleteLogEntry(${log.id})" class="text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1.5 rounded-lg transition-all text-[10px] font-black uppercase tracking-wider">ลบ</button>
+              </div>
             </td>
           `;
+
+          // บรรทัดที่ 198: เมื่อจัดแจงเสกโครงสร้างประกอบแถวเสร็จสมบูรณ์ สั่งนำก้อนชิ้นงานแถว <tr> ตัวนี้ไปเย็บปักต่อท้ายยัดเข้าในไส้ตารางหลักหน้าเว็บทันที (.appendChild)
           tbody.appendChild(tr);
+          // บรรทัดที่ 199: ปิดกระบวนการวนลูปของอาร์เรย์ประวัติ
         });
+        // บรรทัดที่ 200: ปิดมหาฟังก์ชันจิตรกรวาดตารางผลลัพธ์ข้อมูลประวัติเป็นอันสิ้นสุดระบบกลไกหน้าเว็บอย่างสวยงาม
       }
+      // บรรทัดที่ 201: ปิดแท็กพื้นที่สำหรับเขียนคำสั่ง JavaScript
     </script>
   </body>
 </html>
