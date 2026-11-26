@@ -1,0 +1,488 @@
+export type CalcMode = "find-light" | "find-aperture";
+export type ShutterMode = "speed" | "angle";
+export type LightStatus = "under" | "optimal" | "over";
+export type IlluminanceUnit = "lux" | "fc";
+export type DistanceUnit = "m" | "ft";
+
+// ISO 2720 photometric calibration constants (matched to 1/50s incident dome chart)
+export const INCIDENT_CONSTANT_C = 320;
+export const EV_LUX_BASE = 2.5;
+export const LUX_PER_FOOT_CANDLE = 10.76;
+export const FEET_PER_METER = 3.28084;
+export const REFLECTED_CONSTANT_K = 12.5;
+
+export const EV_SCENE_EXAMPLES: Record<number, string> = {
+  0: "แสงประดิษฐ์สลัวมาก (Very dim artificial light)",
+  1: "แสงจันทร์เต็มดวง (Bright, full moon)",
+  2: "แสงไฟประดิษฐ์ระยะไกล (Distant artificial light)",
+  3: "แสงเทียน / กองไฟ (Candlelight / Firelight)",
+  4: "ไฟถนนตอนกลางคืน (Street lamps, motorway lighting)",
+  5: "หลอดไฟ 15W ระยะ 1m (15W low-energy bulb at 1m)",
+  6: "ภายในบ้านที่เปิดไฟสว่าง (Well lit home interior)",
+  7: "สวนสนุกกลางคืน / สตูดิโอแสงนุ่ม (Outdoor amusement park)",
+  8: "ตู้โชว์ร้านค้า / สตูดิโอมาตรฐาน (Store window display)",
+  9: "ป้ายไฟนีออน / สตูดิโอสว่าง (Neon signage)",
+  10: "หลังพระอาทิตย์ตก ฟ้าเปิด (Just after sunset, clear evening)",
+  11: "ช่วงพระอาทิตย์ตกสว่าง (Bright sunset)",
+  12: "ท้องฟ้าครึ้ม / ในร่มกลางวัน (Overcast / Open shade)",
+  13: "ฟ้ามีเมฆสว่างไร้เงา (Bright cloudy; shadowless)",
+  14: "แดดอ่อนผ่านเมฆ เงานุ่ม (Slightly overcast, soft shadows)",
+  15: "แดดจัดกลางแจ้ง เงาแข็ง (Bright sunlight, hard shadows)",
+  16: "หิมะหรือหาดทรายกลางแดดจ้า (Sunlit snow, hard shadows)",
+  17: "แสงจ้ามากผิดปกติในธรรมชาติ (Rare in nature)",
+};
+
+export function getEvSceneDescription(ev: number): string {
+  const roundedEv = Math.round(ev);
+  if (roundedEv < 0) return "มืดมาก (ต่ำกว่า EV 0)";
+  if (roundedEv > 17) return "แสงจ้าเกินระดับ EV 17 (Extreme brightness)";
+  return EV_SCENE_EXAMPLES[roundedEv] ?? "--";
+}
+
+export function parseFraction(str: string): number {
+  if (!str) return NaN;
+  if (str.includes("/")) {
+    const parts = str.split("/");
+    const denominator = parseFloat(parts[1]);
+    if (!denominator) return NaN;
+    return parseFloat(parts[0]) / denominator;
+  }
+  return parseFloat(str);
+}
+
+export function formatShutterSpeed(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "--";
+  if (seconds >= 1) {
+    return Number.isInteger(seconds)
+      ? String(seconds)
+      : seconds.toFixed(2).replace(/\.?0+$/, "");
+  }
+  const denom = 1 / seconds;
+  const rounded = Math.round(denom);
+  if (Math.abs(denom - rounded) < 0.05) {
+    return `1/${rounded}`;
+  }
+  return `1/${denom.toFixed(1)}`;
+}
+
+export function formatAngle(angle: number): string {
+  if (!Number.isFinite(angle) || angle <= 0) return "--";
+  const rounded = Math.round(angle * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export function resolveShutterSeconds(
+  shutterMode: ShutterMode,
+  shutterSpeedInput: string,
+  shutterAngleInput: string,
+  fpsInput: string
+): number {
+  if (shutterMode === "speed") {
+    return parseFraction(shutterSpeedInput);
+  }
+  const angle = parseFloat(shutterAngleInput);
+  const fps = parseFloat(fpsInput);
+  if (
+    !Number.isFinite(angle) ||
+    !Number.isFinite(fps) ||
+    angle <= 0 ||
+    angle > 360 ||
+    fps <= 0
+  ) {
+    return NaN;
+  }
+  return angle / (360 * fps);
+}
+
+export interface ExposureResult {
+  evValue: string;
+  luxValue: string;
+  footCandlesValue: string;
+  fStopValue: string;
+  luminanceCdM2Value: string;
+  luxNumeric: number;
+  fcNumeric: number;
+  lightStatus: LightStatus;
+  statusText: string;
+  sceneExample: string;
+}
+
+export function computeExposure(
+  calcMode: CalcMode,
+  fStopInput: string,
+  luxInput: string,
+  shutterSeconds: number,
+  isoInput: string
+): ExposureResult {
+  const emptyResult: ExposureResult = {
+    evValue: "--",
+    luxValue: "--",
+    footCandlesValue: "--",
+    fStopValue: "--",
+    luminanceCdM2Value: "--",
+    luxNumeric: NaN,
+    fcNumeric: NaN,
+    lightStatus: "optimal",
+    statusText: "🟢 ระดับแสงปลอดภัย (Optimal Studio Exposure)",
+    sceneExample: "--",
+  };
+
+  const iso = parseFloat(isoInput);
+
+  if (
+    !Number.isFinite(shutterSeconds) ||
+    !Number.isFinite(iso) ||
+    shutterSeconds <= 0 ||
+    iso <= 0
+  ) {
+    return emptyResult;
+  }
+
+  let fStop = 0;
+  let lux = 0;
+  let footCandles = 0;
+
+  if (calcMode === "find-light") {
+    const parsedFStop = parseFloat(fStopInput);
+    if (!Number.isFinite(parsedFStop) || parsedFStop <= 0) return emptyResult;
+
+    fStop = parsedFStop;
+    lux = (INCIDENT_CONSTANT_C * fStop * fStop) / (shutterSeconds * iso);
+    footCandles = lux / LUX_PER_FOOT_CANDLE;
+  } else {
+    const parsedLux = parseFloat(luxInput);
+    if (!Number.isFinite(parsedLux) || parsedLux <= 0) return emptyResult;
+
+    lux = parsedLux;
+    fStop = Math.sqrt((lux * shutterSeconds * iso) / INCIDENT_CONSTANT_C);
+    footCandles = lux / LUX_PER_FOOT_CANDLE;
+  }
+
+  const lightEV = Math.log2(lux / EV_LUX_BASE);
+  const luminanceCdM2 =
+    (fStop * fStop * REFLECTED_CONSTANT_K) / (shutterSeconds * iso);
+
+  let lightStatus: LightStatus = "optimal";
+  let statusText = "🟢 ระดับแสงปลอดภัย (Optimal Studio Exposure)";
+  if (lightEV < 5.0) {
+    lightStatus = "under";
+    statusText = "🔵 สภาพแสงสลัว (Low Light / Under Exposure)";
+  } else if (lightEV > 13.0) {
+    lightStatus = "over";
+    statusText = "🔴 แสงจ้าเกินไป (Harsh Over Exposure)";
+  }
+
+  return {
+    evValue: lightEV.toFixed(2),
+    luxValue: lux.toFixed(2),
+    footCandlesValue: footCandles.toFixed(2),
+    fStopValue: fStop.toFixed(2),
+    luminanceCdM2Value: luminanceCdM2.toFixed(2),
+    luxNumeric: lux,
+    fcNumeric: footCandles,
+    lightStatus,
+    statusText,
+    sceneExample: getEvSceneDescription(lightEV),
+  };
+}
+
+// ============================================================================
+// 1. Inverse Square Law (Light Distance Calculator)
+// ============================================================================
+
+export type DistanceCalcMode = "find-illuminance" | "find-distance";
+
+export interface LightDistanceResult {
+  valid: boolean;
+  newLux: number;
+  newFC: number;
+  newDistanceMeters: number;
+  newDistanceFeet: number;
+  stopsDelta: number;
+  percentChange: number;
+}
+
+export function computeLightDistance(
+  mode: DistanceCalcMode,
+  initialIlluminance: number,
+  illuminanceUnit: IlluminanceUnit,
+  initialDistance: number,
+  distanceUnit: DistanceUnit,
+  targetValue: number
+): LightDistanceResult {
+  const invalid: LightDistanceResult = {
+    valid: false,
+    newLux: NaN,
+    newFC: NaN,
+    newDistanceMeters: NaN,
+    newDistanceFeet: NaN,
+    stopsDelta: NaN,
+    percentChange: NaN,
+  };
+
+  if (
+    !Number.isFinite(initialIlluminance) ||
+    !Number.isFinite(initialDistance) ||
+    !Number.isFinite(targetValue) ||
+    initialIlluminance <= 0 ||
+    initialDistance <= 0 ||
+    targetValue <= 0
+  ) {
+    return invalid;
+  }
+
+  const e1Lux =
+    illuminanceUnit === "lux"
+      ? initialIlluminance
+      : initialIlluminance * LUX_PER_FOOT_CANDLE;
+  const d1Meters =
+    distanceUnit === "m" ? initialDistance : initialDistance / FEET_PER_METER;
+
+  let e2Lux = 0;
+  let d2Meters = 0;
+
+  if (mode === "find-illuminance") {
+    d2Meters =
+      distanceUnit === "m" ? targetValue : targetValue / FEET_PER_METER;
+    e2Lux = e1Lux * Math.pow(d1Meters / d2Meters, 2);
+  } else {
+    e2Lux =
+      illuminanceUnit === "lux"
+        ? targetValue
+        : targetValue * LUX_PER_FOOT_CANDLE;
+    d2Meters = d1Meters * Math.sqrt(e1Lux / e2Lux);
+  }
+
+  const stopsDelta = Math.log2(e2Lux / e1Lux);
+  const percentChange = (e2Lux / e1Lux) * 100;
+
+  return {
+    valid: true,
+    newLux: e2Lux,
+    newFC: e2Lux / LUX_PER_FOOT_CANDLE,
+    newDistanceMeters: d2Meters,
+    newDistanceFeet: d2Meters * FEET_PER_METER,
+    stopsDelta,
+    percentChange,
+  };
+}
+
+// ============================================================================
+// 2. Lux / Foot-Candle to Dimmer % & Stops
+// ============================================================================
+
+export type DimmerCalcMode = "find-percent" | "find-illuminance";
+
+export interface DimmerPercentResult {
+  valid: boolean;
+  linearPercent: number;
+  squareLawPercent: number;
+  stopsDelta: number;
+  ratioLabel: string;
+  targetLux: number;
+  targetFC: number;
+  isOverMax: boolean;
+}
+
+export function computeDimmerPercent(
+  mode: DimmerCalcMode,
+  maxOutput: number,
+  inputValue: number,
+  unit: IlluminanceUnit
+): DimmerPercentResult {
+  const invalid: DimmerPercentResult = {
+    valid: false,
+    linearPercent: NaN,
+    squareLawPercent: NaN,
+    stopsDelta: NaN,
+    ratioLabel: "--",
+    targetLux: NaN,
+    targetFC: NaN,
+    isOverMax: false,
+  };
+
+  if (
+    !Number.isFinite(maxOutput) ||
+    !Number.isFinite(inputValue) ||
+    maxOutput <= 0 ||
+    inputValue <= 0
+  ) {
+    return invalid;
+  }
+
+  const maxLux = unit === "lux" ? maxOutput : maxOutput * LUX_PER_FOOT_CANDLE;
+  let targetLux = 0;
+  let linearPercent = 0;
+
+  if (mode === "find-percent") {
+    targetLux = unit === "lux" ? inputValue : inputValue * LUX_PER_FOOT_CANDLE;
+    linearPercent = (targetLux / maxLux) * 100;
+  } else {
+    linearPercent = inputValue;
+    targetLux = maxLux * (linearPercent / 100);
+  }
+
+  const fraction = linearPercent / 100;
+  const squareLawPercent = Math.sqrt(fraction) * 100;
+  const stopsDelta = Math.log2(fraction);
+  const isOverMax = linearPercent > 100;
+
+  const ratio =
+    fraction >= 1
+      ? `${fraction.toFixed(1)}:1`
+      : `1:${(1 / fraction).toFixed(1)}`;
+
+  return {
+    valid: true,
+    linearPercent,
+    squareLawPercent,
+    stopsDelta,
+    ratioLabel: ratio,
+    targetLux,
+    targetFC: targetLux / LUX_PER_FOOT_CANDLE,
+    isOverMax,
+  };
+}
+
+// ============================================================================
+// 3. Foot-Candles / Lux to Fixture Watts (Spherical Cap Solid Angle Photometry)
+// ============================================================================
+
+export type LampTypeId = "hmi" | "led" | "tungsten" | "fluorescent" | "custom";
+
+export interface LampTypeSpec {
+  id: LampTypeId;
+  label: string;
+  efficacyLmPerW: number;
+  opticalEfficiency: number;
+  defaultKelvin: number;
+}
+
+export const LAMP_TYPE_SPECS: readonly LampTypeSpec[] = [
+  {
+    id: "hmi",
+    label: "HMI (Daylight 5600K)",
+    efficacyLmPerW: 90,
+    opticalEfficiency: 0.45,
+    defaultKelvin: 5600,
+  },
+  {
+    id: "led",
+    label: "LED Cinema (COB / Panel)",
+    efficacyLmPerW: 110,
+    opticalEfficiency: 0.6,
+    defaultKelvin: 5600,
+  },
+  {
+    id: "tungsten",
+    label: "Tungsten / Halogen (3200K)",
+    efficacyLmPerW: 22,
+    opticalEfficiency: 0.45,
+    defaultKelvin: 3200,
+  },
+  {
+    id: "fluorescent",
+    label: "Fluorescent / Tube",
+    efficacyLmPerW: 75,
+    opticalEfficiency: 0.55,
+    defaultKelvin: 5600,
+  },
+  {
+    id: "custom",
+    label: "กำหนดเอง (Custom)",
+    efficacyLmPerW: 90,
+    opticalEfficiency: 0.5,
+    defaultKelvin: 5600,
+  },
+] as const;
+
+export interface FcToWattsResult {
+  valid: boolean;
+  wattsRequired: number;
+  lumensRequired: number;
+  candelaRequired: number;
+  solidAngleSr: number;
+  beamDiameterMeters: number;
+  beamDiameterFeet: number;
+  luxValue: number;
+  fcValue: number;
+  recommendedTierLabel: string;
+}
+
+const STANDARD_WATT_TIERS = [
+  150, 300, 575, 650, 1000, 1200, 1800, 2500, 4000, 6000, 9000, 12000, 18000,
+];
+
+function getRecommendedWattTier(watts: number): string {
+  const tier = STANDARD_WATT_TIERS.find((w) => w >= watts);
+  if (!tier) return `> 18kW (ใช้หลายโคมรวมกัน ~${Math.ceil(watts / 1000)}kW)`;
+  return tier >= 1000 ? `${tier / 1000}kW (${tier}W)` : `${tier}W`;
+}
+
+export function computeFcToWatts(
+  illuminance: number,
+  illuminanceUnit: IlluminanceUnit,
+  distance: number,
+  distanceUnit: DistanceUnit,
+  beamAngleDeg: number,
+  efficacyLmPerW: number,
+  opticalEfficiency: number
+): FcToWattsResult {
+  const invalid: FcToWattsResult = {
+    valid: false,
+    wattsRequired: NaN,
+    lumensRequired: NaN,
+    candelaRequired: NaN,
+    solidAngleSr: NaN,
+    beamDiameterMeters: NaN,
+    beamDiameterFeet: NaN,
+    luxValue: NaN,
+    fcValue: NaN,
+    recommendedTierLabel: "--",
+  };
+
+  if (
+    !Number.isFinite(illuminance) ||
+    !Number.isFinite(distance) ||
+    !Number.isFinite(beamAngleDeg) ||
+    !Number.isFinite(efficacyLmPerW) ||
+    !Number.isFinite(opticalEfficiency) ||
+    illuminance <= 0 ||
+    distance <= 0 ||
+    beamAngleDeg <= 0 ||
+    beamAngleDeg >= 180 ||
+    efficacyLmPerW <= 0 ||
+    opticalEfficiency <= 0 ||
+    opticalEfficiency > 1
+  ) {
+    return invalid;
+  }
+
+  const luxValue =
+    illuminanceUnit === "lux"
+      ? illuminance
+      : illuminance * LUX_PER_FOOT_CANDLE;
+  const distanceMeters =
+    distanceUnit === "m" ? distance : distance / FEET_PER_METER;
+  const halfAngleRad = ((beamAngleDeg / 2) * Math.PI) / 180;
+
+  // Exact spherical cap solid angle: Omega = 2 * pi * (1 - cos(theta / 2))
+  const solidAngleSr = 2 * Math.PI * (1 - Math.cos(halfAngleRad));
+  const candelaRequired = luxValue * distanceMeters * distanceMeters;
+  const lumensRequired = candelaRequired * solidAngleSr;
+  const wattsRequired = lumensRequired / (efficacyLmPerW * opticalEfficiency);
+  const beamDiameterMeters = 2 * distanceMeters * Math.tan(halfAngleRad);
+
+  return {
+    valid: true,
+    wattsRequired,
+    lumensRequired,
+    candelaRequired,
+    solidAngleSr,
+    beamDiameterMeters,
+    beamDiameterFeet: beamDiameterMeters * FEET_PER_METER,
+    luxValue,
+    fcValue: luxValue / LUX_PER_FOOT_CANDLE,
+    recommendedTierLabel: getRecommendedWattTier(wattsRequired),
+  };
+}

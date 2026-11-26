@@ -13,18 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Exposure Suite Pro — ระบบคำนวณค่าแสงและตั้งค่ากล้อง",
+  title: "Cinema Exposure & Gaffer Suite — คำนวณค่าแสง ระยะไฟ Kelvin และ HMI",
   description:
-    "เครื่องคำนวณค่าแสง รูรับแสง F-Stop ความเร็วชัตเตอร์ ISO ค่าความสว่าง LUX, Foot-Candles, EV และ Luminance (cd/m²)",
+    "เครื่องคำนวณค่าแสงกองถ่ายครบวงจร: Exposure (F-Stop, Shutter Angle, EV, Lux, FC), ระยะไฟ Inverse Square Law, Dimmer %, FC เป็น Watts, สูตร Kelvin/Mired เจล CTO-CTB, เบส HMI Flicker-Free และโหลดกำลังไฟ",
   keywords: [
     "Exposure Calculator",
+    "Shutter Angle",
+    "Inverse Square Law",
+    "Foot-Candles to Watts",
+    "Kelvin Mired CTO CTB",
+    "HMI Flicker-Free",
+    "Electrical Load Calculator",
     "เครื่องคำนวณค่าแสง",
-    "F-Stop",
-    "LUX",
-    "Foot-Candles",
-    "EV",
-    "Luminance",
-    "ตั้งค่ากล้อง",
   ],
 };
 
