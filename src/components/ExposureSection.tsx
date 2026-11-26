@@ -1,5 +1,6 @@
 "use client";
 
+import ExposurePreviewMonitor from "@/components/ExposurePreviewMonitor";
 import {
   computeExposure,
   formatAngle,
@@ -621,145 +622,164 @@ export default function ExposureSection({
           </div>
         </div>
 
-        {/* Right column: Photometric Outputs */}
-        <div className="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col justify-between space-y-6">
-          <div>
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Sun className="w-4 h-4 text-amber-400" />
-                <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-                  2. ผลลัพธ์ทางฟิสิกส์
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={saveToHistory}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>บันทึกค่าแสง (Save Log)</span>
-              </button>
-            </div>
+        {/* Right column: Live Interactive Exposure Preview Monitor */}
+        <div className="lg:col-span-6">
+          <ExposurePreviewMonitor
+            fStop={
+              calcMode === "find-light"
+                ? parseFloat(fStopInput)
+                : parseFloat(fStopValue)
+            }
+            shutterSeconds={shutterSeconds}
+            shutterLabel={
+              shutterMode === "speed"
+                ? `${shutterSpeedInput || "--"}s`
+                : `${shutterAngleInput || "--"}° (${derivedSpeedLabel}s)`
+            }
+            iso={parseFloat(isoInput)}
+            cctKelvin={parseFloat(cctInput)}
+            cri={parseFloat(criInput)}
+            requiredLux={luxNumeric}
+          />
+        </div>
+      </div>
 
-            {/* Exposure level bar & EV 0-17 scene reference */}
-            <div className="mt-5 p-3.5 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                <span className="text-zinc-400">การประเมินระดับแสง</span>
-                <span
-                  className={`font-bold uppercase text-[11px] sm:text-xs text-right ${
-                    lightStatus === "optimal"
-                      ? "text-emerald-400"
-                      : lightStatus === "under"
-                        ? "text-blue-400"
-                        : "text-red-400"
-                  }`}
-                >
-                  {statusText}
-                </span>
-              </div>
+      {/* Section 2: Photometric Outputs & ND Filter Guide */}
+      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+          <div className="flex items-center gap-2">
+            <Sun className="w-4 h-4 text-amber-400" />
+            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+              2. ผลลัพธ์ทางฟิสิกส์
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={saveToHistory}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>บันทึกค่าแสง (Save Log)</span>
+          </button>
+        </div>
 
-              <div className="grid grid-cols-3 gap-1 h-2 rounded-full overflow-hidden bg-zinc-800">
-                <div
-                  className={`transition-opacity duration-300 bg-blue-500 rounded-l ${
-                    lightStatus === "under" ? "opacity-100" : "opacity-20"
-                  }`}
-                />
-                <div
-                  className={`transition-opacity duration-300 bg-emerald-500 ${
-                    lightStatus === "optimal" ? "opacity-100" : "opacity-20"
-                  }`}
-                />
-                <div
-                  className={`transition-opacity duration-300 bg-red-500 rounded-r ${
-                    lightStatus === "over" ? "opacity-100" : "opacity-20"
-                  }`}
-                />
-              </div>
+        {/* Exposure level bar & EV 0-17 scene reference */}
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-mono">
+            <span className="text-zinc-400">การประเมินระดับแสง</span>
+            <span
+              className={`font-bold uppercase text-[11px] sm:text-xs text-right ${
+                lightStatus === "optimal"
+                  ? "text-emerald-400"
+                  : lightStatus === "under"
+                    ? "text-blue-400"
+                    : "text-red-400"
+              }`}
+            >
+              {statusText}
+            </span>
+          </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono border-t border-zinc-900">
-                <span className="text-zinc-500 shrink-0">เทียบสภาพแสง:</span>
-                <span className="text-zinc-200 text-right truncate">
-                  {sceneExample}
-                </span>
-              </div>
-            </div>
+          <div className="grid grid-cols-3 gap-1 h-2 rounded-full overflow-hidden bg-zinc-800">
+            <div
+              className={`transition-opacity duration-300 bg-blue-500 rounded-l ${
+                lightStatus === "under" ? "opacity-100" : "opacity-20"
+              }`}
+            />
+            <div
+              className={`transition-opacity duration-300 bg-emerald-500 ${
+                lightStatus === "optimal" ? "opacity-100" : "opacity-20"
+              }`}
+            />
+            <div
+              className={`transition-opacity duration-300 bg-red-500 rounded-r ${
+                lightStatus === "over" ? "opacity-100" : "opacity-20"
+              }`}
+            />
+          </div>
 
-            {/* 4 Output Metric Cards */}
-            <div className="grid grid-cols-2 gap-3 mt-4">
-              <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                  ระดับแสง (EV / Light Value)
-                </span>
-                <div className="text-xl sm:text-3xl font-black text-amber-400 mt-1 font-mono">
-                  {evValue}
-                </div>
-              </div>
+          <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono border-t border-zinc-900">
+            <span className="text-zinc-500 shrink-0">เทียบสภาพแสง:</span>
+            <span className="text-zinc-200 text-right truncate">
+              {sceneExample}
+            </span>
+          </div>
+        </div>
 
-              {calcMode === "find-light" ? (
-                <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                  <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                    แสงตกกระทบ (Lux)
-                  </span>
-                  <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
-                    {luxValue}
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                  <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                    รูรับแสงคำนวณได้ (F-Stop)
-                  </span>
-                  <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
-                    ƒ/{fStopValue}
-                  </div>
-                </div>
-              )}
-
-              <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                  แสงตกกระทบ (Foot-Candle)
-                </span>
-                <div className="text-lg sm:text-2xl font-bold text-white mt-1 font-mono">
-                  {footCandlesValue}
-                </div>
-              </div>
-
-              <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                  แสงสะท้อนวัตถุ (Luminance cd/m²)
-                </span>
-                <div className="text-lg sm:text-2xl font-bold text-teal-300 mt-1 font-mono">
-                  {luminanceCdM2Value}
-                </div>
-              </div>
+        {/* 4 Output Metric Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+              ระดับแสง (EV / Light Value)
+            </span>
+            <div className="text-xl sm:text-3xl font-black text-amber-400 mt-1 font-mono">
+              {evValue}
             </div>
           </div>
 
-          {/* ND Filter reference guide */}
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-zinc-300 font-bold uppercase text-xs">
-                คำแนะนำการใช้ ND Filter:
+          {calcMode === "find-light" ? (
+            <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+                แสงตกกระทบ (Lux)
               </span>
-              <span className="text-[10px] text-amber-400">Target 180°</span>
+              <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
+                {luxValue}
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px]">
-              <div className="bg-zinc-900 p-1.5 rounded">
-                <div className="text-zinc-500">ND 0.3 (1 สต็อป)</div>
-                <div className="text-white font-bold">วันมีเมฆครึ้ม</div>
+          ) : (
+            <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+                รูรับแสงคำนวณได้ (F-Stop)
+              </span>
+              <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
+                ƒ/{fStopValue}
               </div>
-              <div className="bg-zinc-900 p-1.5 rounded">
-                <div className="text-zinc-500">ND 0.9 (3 สต็อป)</div>
-                <div className="text-white font-bold">ในร่มโปร่ง</div>
-              </div>
-              <div className="bg-zinc-900 p-1.5 rounded">
-                <div className="text-zinc-500">ND 1.8 (6 สต็อป)</div>
-                <div className="text-white font-bold">แดดจ้ากลางแจ้ง</div>
-              </div>
-              <div className="bg-zinc-900 p-1.5 rounded">
-                <div className="text-zinc-500">ND 3.0 (10 สต็อป)</div>
-                <div className="text-white font-bold">แดดจัดริมทะเล</div>
-              </div>
+            </div>
+          )}
+
+          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+              แสงตกกระทบ (Foot-Candle)
+            </span>
+            <div className="text-lg sm:text-2xl font-bold text-white mt-1 font-mono">
+              {footCandlesValue}
+            </div>
+          </div>
+
+          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+              แสงสะท้อนวัตถุ (Luminance cd/m²)
+            </span>
+            <div className="text-lg sm:text-2xl font-bold text-teal-300 mt-1 font-mono">
+              {luminanceCdM2Value}
+            </div>
+          </div>
+        </div>
+
+        {/* ND Filter reference guide */}
+        <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-zinc-300 font-bold uppercase text-xs">
+              คำแนะนำการใช้ ND Filter:
+            </span>
+            <span className="text-[10px] text-amber-400">Target 180°</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px]">
+            <div className="bg-zinc-900 p-1.5 rounded">
+              <div className="text-zinc-500">ND 0.3 (1 สต็อป)</div>
+              <div className="text-white font-bold">วันมีเมฆครึ้ม</div>
+            </div>
+            <div className="bg-zinc-900 p-1.5 rounded">
+              <div className="text-zinc-500">ND 0.9 (3 สต็อป)</div>
+              <div className="text-white font-bold">ในร่มโปร่ง</div>
+            </div>
+            <div className="bg-zinc-900 p-1.5 rounded">
+              <div className="text-zinc-500">ND 1.8 (6 สต็อป)</div>
+              <div className="text-white font-bold">แดดจ้ากลางแจ้ง</div>
+            </div>
+            <div className="bg-zinc-900 p-1.5 rounded">
+              <div className="text-zinc-500">ND 3.0 (10 สต็อป)</div>
+              <div className="text-white font-bold">แดดจัดริมทะเล</div>
             </div>
           </div>
         </div>
