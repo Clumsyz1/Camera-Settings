@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Lock } from "lucide-react";
 import { kelvinToHex } from "@/lib/color";
 import { INCIDENT_CONSTANT_C } from "@/lib/photometry";
+import { Lock } from "lucide-react";
+import { useMemo, useState } from "react";
 
 export interface ExposurePreviewMonitorProps {
   fStop: number;
@@ -68,11 +68,11 @@ function buildHistogramPath(deltaEV: number): {
     const clipBoost = clamp((deltaEV - 1.3) * 0.38, 0, 0.95);
     values[HISTOGRAM_BINS - 1] = Math.min(
       1.15,
-      values[HISTOGRAM_BINS - 1] + clipBoost
+      values[HISTOGRAM_BINS - 1] + clipBoost,
     );
     values[HISTOGRAM_BINS - 2] = Math.min(
       1.0,
-      values[HISTOGRAM_BINS - 2] + clipBoost * 0.55
+      values[HISTOGRAM_BINS - 2] + clipBoost * 0.55,
     );
   }
 
@@ -179,19 +179,20 @@ export default function ExposurePreviewMonitor({
           className: "text-red-300 border-red-500/40 bg-red-950/70",
         }
       : deltaEV < -1.3
-      ? {
-          text: `${deltaEV.toFixed(1)} EV UNDER`,
-          className: "text-blue-300 border-blue-500/40 bg-blue-950/70",
-        }
-      : {
-          text: `${deltaEV >= 0 ? "+" : ""}${deltaEV.toFixed(1)} EV OK`,
-          className: "text-emerald-300 border-emerald-500/40 bg-emerald-950/70",
-        };
+        ? {
+            text: `${deltaEV.toFixed(1)} EV UNDER`,
+            className: "text-blue-300 border-blue-500/40 bg-blue-950/70",
+          }
+        : {
+            text: `${deltaEV >= 0 ? "+" : ""}${deltaEV.toFixed(1)} EV OK`,
+            className:
+              "text-emerald-300 border-emerald-500/40 bg-emerald-950/70",
+          };
 
   return (
-    <div className="p-4 sm:p-5 rounded-3xl bg-[#111322] border border-zinc-800/90 shadow-2xl space-y-3.5">
+    <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
       {/* Top Cinema Viewfinder (16:9) */}
-      <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-[#1e1d36] border border-white/10 select-none">
+      <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 select-none">
         {/* Scene SVG affected by live Exposure, Kelvin, F-Stop DoF, CRI, LUT */}
         <div
           className="w-full h-full transition-[filter] duration-150"
@@ -230,7 +231,11 @@ export default function ExposurePreviewMonitor({
                 <stop
                   offset="48%"
                   stopColor={lampHex}
-                  stopOpacity={clamp(0.32 + overexposureBloom * 0.4, 0.15, 0.85)}
+                  stopOpacity={clamp(
+                    0.32 + overexposureBloom * 0.4,
+                    0.15,
+                    0.85,
+                  )}
                 />
                 <stop offset="100%" stopColor={lampHex} stopOpacity="0" />
               </radialGradient>
@@ -357,7 +362,14 @@ export default function ExposurePreviewMonitor({
               />
 
               {/* Neck */}
-              <rect x="330" y="182" width="28" height="28" rx="8" fill="#e5b996" />
+              <rect
+                x="330"
+                y="182"
+                width="28"
+                height="28"
+                rx="8"
+                fill="#e5b996"
+              />
 
               {/* Ears */}
               <circle cx="298" cy="148" r="10" fill="#e5b996" />
@@ -462,10 +474,7 @@ export default function ExposurePreviewMonitor({
             {/* Desk Lamp Fixture (Articulated Arm & Shade) */}
             <g>
               {/* Base */}
-              <path
-                d="M476 266 L516 266 L512 258 L480 258 Z"
-                fill="#27293d"
-              />
+              <path d="M476 266 L516 266 L512 258 L480 258 Z" fill="#27293d" />
               {/* Arm */}
               <polyline
                 points="496,258 514,166 472,118"
@@ -476,10 +485,7 @@ export default function ExposurePreviewMonitor({
                 strokeLinejoin="round"
               />
               {/* Lamp Head */}
-              <polygon
-                points="484,102 440,126 476,144"
-                fill="#23253a"
-              />
+              <polygon points="484,102 440,126 476,144" fill="#23253a" />
               {/* Glowing Bulb */}
               <circle cx="458" cy="132" r="9" fill="#ffffff" />
             </g>
@@ -558,10 +564,10 @@ export default function ExposurePreviewMonitor({
       </div>
 
       {/* Bottom Telemetry Panel: 3 Parameter Pills + Live Histogram */}
-      <div className="p-3.5 rounded-2xl bg-[#0b0d18] border border-white/10 space-y-3">
+      <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-3">
         {/* 3 Parameter Cards */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="p-2.5 rounded-xl bg-[#16192c] border border-amber-400/25 flex flex-col justify-between">
+          <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex flex-col justify-between">
             <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase">
               <span>SENSOR</span>
               <Lock className="w-3 h-3 text-amber-400" />
@@ -580,7 +586,7 @@ export default function ExposurePreviewMonitor({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-[#16192c] border border-white/10 flex flex-col justify-between">
+          <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex flex-col justify-between">
             <span className="text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase">
               APERTURE
             </span>
@@ -592,7 +598,7 @@ export default function ExposurePreviewMonitor({
 
         {/* Live Exposure Histogram */}
         <div className="space-y-1.5">
-          <div className="relative h-20 w-full rounded-xl bg-[#070912] border border-white/5 overflow-hidden px-1 pt-1">
+          <div className="relative h-20 w-full rounded-xl bg-zinc-900/60 border border-zinc-800/80 overflow-hidden px-1 pt-1">
             <svg
               viewBox={`0 0 ${HISTOGRAM_WIDTH} ${HISTOGRAM_HEIGHT}`}
               preserveAspectRatio="none"
@@ -601,8 +607,8 @@ export default function ExposurePreviewMonitor({
             >
               <defs>
                 <linearGradient id="histFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#f5b942" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#925e18" stopOpacity="0.18" />
+                  <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#d97706" stopOpacity="0.12" />
                 </linearGradient>
               </defs>
 
@@ -659,7 +665,7 @@ export default function ExposurePreviewMonitor({
               <path
                 d={histogram.linePath}
                 fill="none"
-                stroke="#f5b942"
+                stroke="#fbbf24"
                 strokeWidth="2"
               />
               <line
@@ -667,8 +673,8 @@ export default function ExposurePreviewMonitor({
                 y1={HISTOGRAM_HEIGHT - 0.5}
                 x2={HISTOGRAM_WIDTH}
                 y2={HISTOGRAM_HEIGHT - 0.5}
-                stroke="#f5b942"
-                strokeOpacity="0.6"
+                stroke="#fbbf24"
+                strokeOpacity="0.55"
               />
             </svg>
           </div>
@@ -686,7 +692,7 @@ export default function ExposurePreviewMonitor({
       </div>
 
       {/* Scene Ambient Light Control (to test how camera settings expose a real room) */}
-      <div className="p-3 rounded-2xl bg-zinc-950/90 border border-zinc-800/90 space-y-2.5">
+      <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
           <span className="text-zinc-400">
             แสงจริงในฉากจำลอง (Scene Lux):{" "}
