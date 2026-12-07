@@ -36,19 +36,110 @@ A client-side cinematography and studio lighting calculator built with **Next.js
 
 ---
 
-## Core Photometric & Electrical Formulas
+## Complete Formulas Reference
 
-| Module | Formula |
-| --- | --- |
-| Incident Illuminance | `Lux = (320 × N²) / (t × ISO)`, `FC = Lux / 10.76` |
-| Aperture (Inverse) | `N = √((Lux × t × ISO) / 320)` |
-| Light Value (EV) | `EV = log₂(Lux / 2.5)` |
-| Reflected Luminance | `L = (N² × 12.5) / (t × ISO)` (`cd/m²`) |
-| Shutter Angle | `t = θ / (360 × FPS)` |
-| Inverse Square Law | `E₂ = E₁ × (d₁ / d₂)²`, `ΔStops = 2 × log₂(d₁ / d₂)` |
-| Solid Angle Photometry | `I = E × d²`, `Ω = 2π(1 − cos(θ / 2))`, `W = (I × Ω) / (η × η_opt)` |
-| Mired Shift | `ΔMired = (10⁶ / K_target) − (10⁶ / K_source)` |
-| Electrical Current | `I₁P = W / (V × PF)`, `I₃P = W / (√3 × V × PF)` |
+All formulas below match the exact implementations in `src/lib/photometry.ts`, `src/lib/color.ts`, `src/lib/power.ts`, and `src/components/ExposurePreviewMonitor.tsx`.
+
+### 1. Exposure, Shutter & Live Preview
+
+#### Calibration Constants (ISO 2720 Incident Dome)
+- Incident calibration constant: $C = 320\ \text{lx}\cdot\text{s}$ (`INCIDENT_CONSTANT_C`)
+- Base illuminance at $\text{EV} = 0$: $E_0 = 2.5\ \text{lx}$ (`EV_LUX_BASE`)
+- Reflected calibration constant: $K = 12.5\ \text{cd}\cdot\text{s/m}^2$ (`REFLECTED_CONSTANT_K`)
+- Unit conversions: $1\ \text{fc} = 10.76\ \text{lx}$, $1\ \text{m} = 3.28084\ \text{ft}$
+
+#### Photometric Exposure (`src/lib/photometry.ts`)
+- **Forward Mode (`find-light` — from F-Stop $N$, Shutter $t$, ISO $S$):**
+  $$\text{Lux} = \frac{320 \cdot N^2}{t \cdot S}, \qquad \text{FC} = \frac{\text{Lux}}{10.76}$$
+- **Inverse Mode (`find-aperture` — from Lux, Shutter $t$, ISO $S$):**
+  $$N = \sqrt{\frac{\text{Lux} \cdot t \cdot S}{320}}, \qquad \text{FC} = \frac{\text{Lux}}{10.76}$$
+- **Light Value ($\text{EV}$) & Reflected Luminance ($L$, $\text{cd/m}^2$):**
+  $$\text{EV} = \log_2\!\left(\frac{\text{Lux}}{2.5}\right), \qquad L = \frac{N^2 \cdot 12.5}{t \cdot S}$$
+- **Exposure Status Thresholds:** $\text{EV} < 5.0$ = Under / Low Light, $5.0 \le \text{EV} \le 13.0$ = Optimal Studio Exposure, $\text{EV} > 13.0$ = Over / Harsh Light.
+
+#### Shutter Angle $\leftrightarrow$ Shutter Speed (`src/lib/photometry.ts`)
+$$t = \frac{\theta}{360^\circ \times \text{FPS}} \quad \Longleftrightarrow \quad \theta = t \times \text{FPS} \times 360^\circ$$
+
+#### Live Viewfinder & Histogram Simulation (`src/components/ExposurePreviewMonitor.tsx`)
+- **Exposure Delta:** $\Delta\text{EV} = \log_2(\text{Scene Lux} / \text{Camera Lux})$
+- **Display Brightness:** $\text{Brightness} = \text{clamp}\!\left(1.38^{\text{clamp}(\Delta\text{EV},\,-4.2,\,3.6)},\ 0.16,\ 2.85\right)$
+- **Depth-of-Field Background Blur:** $\text{Blur}_{\text{px}} = \text{clamp}\!\left(\frac{4.5}{N} - 0.55,\ 0,\ 3.8\right)$
+- **High-ISO Film Grain ($\text{ISO} > 400$):** $\text{Grain} = \text{clamp}\!\left(0.085 \cdot \log_2(\text{ISO}/400),\ 0,\ 0.36\right)$
+- **CRI Saturation ($\text{CRI} < 90$):** $\text{Sat}_{\text{CRI}} = \text{clamp}\!\left(0.5 + \frac{\text{CRI} - 40}{50} \cdot 0.5,\ 0.5,\ 1\right)$
+- **64-Bin Gaussian Histogram:** Sum of 3 scene peaks (Shadows $0.24$, Midtones $0.50$, Highlights $0.74$) shifted horizontally by $\text{shift} = 0.135 \cdot \Delta\text{EV}$, with edge clipping alerts at $\Delta\text{EV} < -1.8$ (shadows) and $\Delta\text{EV} > 1.5$ (highlights).
+
+---
+
+### 2. Light Distance, Dimmer % & Foot-Candles to Watts (`src/lib/photometry.ts`)
+
+#### Inverse Square Law (Light Distance)
+- **Find Illuminance at New Distance ($E_2$):**
+  $$E_2 = E_1 \left(\frac{d_1}{d_2}\right)^2$$
+- **Find Required Distance for Target Illuminance ($d_2$):**
+  $$d_2 = d_1 \sqrt{\frac{E_1}{E_2}}$$
+- **Stop & Percentage Delta:**
+  $$\Delta\text{Stops} = \log_2\!\left(\frac{E_2}{E_1}\right), \qquad \%\text{ Remaining} = \frac{E_2}{E_1} \times 100\%$$
+
+#### Lux / Foot-Candle $\leftrightarrow$ Dimmer %
+- **Illuminance $\to$ Linear Dimmer %:** $\text{Linear \%} = \frac{E_{\text{target}}}{E_{\max}} \times 100\%$
+- **Linear Dimmer % $\to$ Illuminance:** $E_{\text{target}} = E_{\max} \times \frac{\text{Linear \%}}{100}$
+- **Square-Law Console Curve & Stops** (where $f = \text{Linear \%} / 100$):
+  $$\text{Square-Law \%} = \sqrt{f} \times 100\%, \qquad \Delta\text{Stops} = \log_2(f)$$
+
+#### Foot-Candles / Lux $\to$ Fixture Watts (Spherical-Cap Solid Angle)
+Given illuminance in Lux ($E_{\text{lx}}$), distance in meters ($d_{\text{m}}$), and half beam angle $\alpha = \frac{\theta}{2}$ (radians):
+$$\Omega = 2\pi(1 - \cos\alpha)\ \text{sr}, \qquad I = E_{\text{lx}} \cdot d_{\text{m}}^2\ \text{cd}, \qquad \Phi = I \cdot \Omega\ \text{lm}$$
+$$P\ (\text{W}) = \frac{\Phi}{\eta \times \eta_{\text{opt}}}, \qquad \text{Beam Diameter} = 2 d_{\text{m}} \tan\alpha$$
+
+| Lamp Type | Default Efficacy $\eta$ (lm/W) | Default Optical Efficiency $\eta_{\text{opt}}$ |
+| --- | --- | --- |
+| HMI (5600K) | `90` | `0.45` |
+| LED Cinema (COB / Panel) | `110` | `0.60` |
+| Tungsten / Halogen (3200K) | `22` | `0.45` |
+| Fluorescent / Tube | `75` | `0.55` |
+
+---
+
+### 3. Kelvin, Mired Shift & Bi-Color LED Mixing (`src/lib/color.ts`)
+
+#### Mired Shift & CTO / CTB Gel Selection
+$$M = \frac{10^6}{K}, \qquad \Delta M = \frac{10^6}{K_{\text{target}}} - \frac{10^6}{K_{\text{source}}}$$
+- Positive $\Delta M$ = Warming (**CTO**: Full `+131`, 3/4 `+105`, 1/2 `+81`, 1/4 `+42`, 1/8 `+20` Mired).
+- Negative $\Delta M$ = Cooling (**CTB**: Full `-131`, 3/4 `-105`, 1/2 `-68`, 1/4 `-35`, 1/8 `-18` Mired).
+- **Resulting Kelvin & Stop Loss** (greedy stack of up to 2 Rosco Cinegel layers):
+  $$K_{\text{result}} = \frac{10^6}{M_{\text{source}} + \sum \Delta M_{\text{gel}}}, \qquad \text{Stop Loss} = \sum \text{StopLoss}_{\text{gel}}$$
+
+#### Bi-Color LED Mired-Weighted Mixing
+- **Forward (from channel intensities $I_W, I_D$ where $w_W = \frac{I_W}{I_W + I_D},\ w_D = \frac{I_D}{I_W + I_D}$):**
+  $$M_{\text{mix}} = w_W \cdot \frac{10^6}{K_W} + w_D \cdot \frac{10^6}{K_D}, \qquad K_{\text{mix}} = \frac{10^6}{M_{\text{mix}}}$$
+- **Reverse (required channel ratio for target $K$):**
+  $$w_W = \frac{M_{\text{target}} - M_D}{M_W - M_D}, \qquad w_D = 1 - w_W$$
+
+#### Kelvin $\to$ Visual RGB Hex (`kelvinToHex`)
+Planckian locus approximation (Tanner Helland) with $T = \text{clamp}(K, 1000, 15000) / 100$:
+- For $T \le 66$: $R = 255$, $G = 99.4708 \ln(T) - 161.1196$, $B = 0$ if $T \le 19$ else $138.5177 \ln(T - 10) - 305.0448$
+- For $T > 66$: $R = 329.6987 (T - 60)^{-0.1332}$, $G = 288.1222 (T - 60)^{-0.0755}$, $B = 255$
+
+---
+
+### 4. Base HMI Flicker-Free & Electrical Power Load (`src/lib/power.ts`)
+
+#### HMI Flicker-Free Safe Shutter
+- AC light pulse frequency: $f_{\text{pulse}} = 2 f_{\text{AC}}$ (`100 Hz` for `50Hz`, `120 Hz` for `60Hz`).
+- **Magnetic Ballast Safe Windows** ($k = 1, 2, 3, \dots$ while $\theta_{\text{safe}} \le 360^\circ$):
+  $$t_{\text{safe}} = \frac{k}{2 f_{\text{AC}}}, \qquad \theta_{\text{safe}} = \frac{k \cdot \text{FPS} \cdot 360^\circ}{2 f_{\text{AC}}}$$
+- **Magnetic Pass Condition:** With $c = t \cdot f_{\text{pulse}}$ and $n = \max(1, \text{round}(c))$, safe when $\frac{|c - n|}{n} \le 0.02$ ($\le 2\%$ tolerance).
+- **Electronic Ballast:** Safe up to `100fps` in standard square-wave mode; requires High-Speed (`300Hz` / `1000Hz`) mode above `100fps`.
+
+#### Electrical Load, Breaker 80% Rule & Generator Sizing
+- **Total Real Power, Apparent Power & Effective Power Factor:**
+  $$P_{\text{total}} = \sum (W_i \cdot \text{qty}_i)\ \text{W}, \qquad S_{\text{total}} = \sum \frac{W_i \cdot \text{qty}_i}{\text{PF}_i}\ \text{VA}, \qquad \text{PF}_{\text{eff}} = \frac{P_{\text{total}}}{S_{\text{total}}}$$
+- **Running Current (1-Phase & 3-Phase):**
+  $$I_{\text{1P}} = \frac{S_{\text{total}}}{V}, \qquad I_{\text{3P}} = \frac{S_{\text{total}}}{\sqrt{3} \cdot V_{\text{LL}}}$$
+- **Staggered HMI Strike Current (striking largest single HMI while other loads run):**
+  $$I_{\text{strike}} = \frac{S_{\text{total}} + \max_i\!\left(\frac{W_i}{\text{PF}_i}(\text{strike}_i - 1)\right)}{\text{divisor}}$$
+- **80% Continuous Breaker Rule & Recommended Generator kVA (20% headroom):**
+  $$I_{\text{safe}} = 0.8 \cdot I_{\text{breaker}}, \qquad \%\text{Load} = \frac{I_{\text{run}}}{I_{\text{breaker}}} \times 100\%, \qquad \text{Gen kVA} = \frac{\lceil (S_{\text{total}} / 1000 / 0.8) \times 10 \rceil}{10}$$
 
 ---
 
