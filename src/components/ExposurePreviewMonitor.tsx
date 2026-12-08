@@ -2,7 +2,6 @@
 
 import { kelvinToHex } from "@/lib/color";
 import { INCIDENT_CONSTANT_C } from "@/lib/photometry";
-import { Lock } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export interface ExposurePreviewMonitorProps {
@@ -15,87 +14,10 @@ export interface ExposurePreviewMonitorProps {
   requiredLux: number;
 }
 
-const SCENE_LUX_PRESETS = [
-  { label: "80 lx (สลัว)", value: 80 },
-  { label: "320 lx (สตูดิโอ)", value: 320 },
-  { label: "1,280 lx (สว่าง)", value: 1280 },
-  { label: "5,120 lx (แดดเย็น)", value: 5120 },
-] as const;
-
-const HISTOGRAM_BINS = 64;
-const HISTOGRAM_WIDTH = 360;
-const HISTOGRAM_HEIGHT = 76;
+const BASELINE_SCENE_LUX = INCIDENT_CONSTANT_C;
 
 function clamp(val: number, min: number, max: number): number {
   return Math.min(Math.max(val, min), max);
-}
-
-// O(1) fixed-bin Gaussian mixture histogram representing shadows (window), midtones (desk/subject), and highlights (lamp)
-function buildHistogramPath(deltaEV: number): {
-  areaPath: string;
-  linePath: string;
-  shadowClip: boolean;
-  highlightClip: boolean;
-} {
-  const shift = deltaEV * 0.135;
-  const peaks = [
-    { center: 0.24 + shift, sigma: 0.085, weight: 0.42 }, // Night window & dark wall
-    { center: 0.5 + shift, sigma: 0.105, weight: 0.95 }, // Subject face, cap, desk
-    { center: 0.74 + shift, sigma: 0.075, weight: 0.46 }, // Desk lamp & bright spill
-  ];
-
-  const values: number[] = new Array<number>(HISTOGRAM_BINS).fill(0);
-
-  for (let i = 0; i < HISTOGRAM_BINS; i++) {
-    const x = i / (HISTOGRAM_BINS - 1);
-    let y = 0;
-    for (const p of peaks) {
-      const diff = x - p.center;
-      y += p.weight * Math.exp(-(diff * diff) / (2 * p.sigma * p.sigma));
-    }
-    values[i] = y;
-  }
-
-  // Accumulate clipped energy on left/right borders when severely under/overexposed
-  const shadowClip = deltaEV < -1.8;
-  const highlightClip = deltaEV > 1.5;
-  if (shadowClip) {
-    const clipBoost = clamp((-deltaEV - 1.5) * 0.35, 0, 0.95);
-    values[0] = Math.min(1.15, values[0] + clipBoost);
-    values[1] = Math.min(1.0, values[1] + clipBoost * 0.55);
-  }
-  if (highlightClip) {
-    const clipBoost = clamp((deltaEV - 1.3) * 0.38, 0, 0.95);
-    values[HISTOGRAM_BINS - 1] = Math.min(
-      1.15,
-      values[HISTOGRAM_BINS - 1] + clipBoost,
-    );
-    values[HISTOGRAM_BINS - 2] = Math.min(
-      1.0,
-      values[HISTOGRAM_BINS - 2] + clipBoost * 0.55,
-    );
-  }
-
-  const maxVal = Math.max(1, ...values);
-  const points = values.map((v, i) => {
-    const px = (i / (HISTOGRAM_BINS - 1)) * HISTOGRAM_WIDTH;
-    const py = HISTOGRAM_HEIGHT - (v / maxVal) * (HISTOGRAM_HEIGHT - 8);
-    return { x: px, y: py };
-  });
-
-  // Smooth quadratic polyline
-  let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 1; i < points.length - 1; i++) {
-    const midX = (points[i].x + points[i + 1].x) / 2;
-    const midY = (points[i].y + points[i + 1].y) / 2;
-    linePath += ` Q ${points[i].x.toFixed(1)} ${points[i].y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-  }
-  const last = points[points.length - 1];
-  linePath += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
-
-  const areaPath = `${linePath} L ${HISTOGRAM_WIDTH} ${HISTOGRAM_HEIGHT} L 0 ${HISTOGRAM_HEIGHT} Z`;
-
-  return { areaPath, linePath, shadowClip, highlightClip };
 }
 
 export default function ExposurePreviewMonitor({
@@ -107,8 +29,6 @@ export default function ExposurePreviewMonitor({
   cri,
   requiredLux,
 }: ExposurePreviewMonitorProps) {
-  // Ambient scene illuminance in Lux (user can adjust or lock to 0 EV)
-  const [sceneLux, setSceneLux] = useState<number>(320);
   const [lutPreview, setLutPreview] = useState<boolean>(true);
 
   const validCamera =
@@ -121,15 +41,15 @@ export default function ExposurePreviewMonitor({
 
   const cameraTargetLux = useMemo(() => {
     if (Number.isFinite(requiredLux) && requiredLux > 0) return requiredLux;
-    if (!validCamera) return 320;
+    if (!validCamera) return BASELINE_SCENE_LUX;
     return (INCIDENT_CONSTANT_C * fStop * fStop) / (shutterSeconds * iso);
   }, [requiredLux, validCamera, fStop, shutterSeconds, iso]);
 
-  // Exposure difference (stops): positive = brighter / overexposed, negative = darker / underexposed
+  // Exposure difference (stops) against 320 lx studio baseline: positive = brighter, negative = darker
   const deltaEV = useMemo(() => {
     if (!Number.isFinite(cameraTargetLux) || cameraTargetLux <= 0) return 0;
-    return Math.log2(sceneLux / cameraTargetLux);
-  }, [sceneLux, cameraTargetLux]);
+    return Math.log2(BASELINE_SCENE_LUX / cameraTargetLux);
+  }, [cameraTargetLux]);
 
   const safeKelvin =
     Number.isFinite(cctKelvin) && cctKelvin >= 1500 ? cctKelvin : 5600;
@@ -166,11 +86,6 @@ export default function ExposurePreviewMonitor({
   // LUT Preview (Rec.709 punchy) vs Flat Log profile
   const contrastFactor = lutPreview ? 1.06 : 0.78;
   const saturationFactor = (lutPreview ? 1.05 : 0.64) * criSaturation;
-
-  const histogram = useMemo(() => buildHistogramPath(deltaEV), [deltaEV]);
-
-  // Logarithmic slider conversion: log2(20) ≈ 4.32 to log2(20000) ≈ 14.29
-  const sliderLogVal = clamp(Math.log2(Math.max(sceneLux, 20)), 4.32, 14.29);
 
   const exposureBadge =
     deltaEV > 1.3
@@ -560,185 +475,6 @@ export default function ExposurePreviewMonitor({
               {lutPreview ? "LUT PREVIEW" : "LOG FLAT"}
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom Telemetry Panel: 3 Parameter Pills + Live Histogram */}
-      <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-3">
-        {/* 3 Parameter Cards */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase">
-              <span>SENSOR</span>
-              <Lock className="w-3 h-3 text-amber-400" />
-            </div>
-            <div className="text-sm sm:text-base font-black text-white font-mono mt-0.5 truncate">
-              ISO {Number.isFinite(iso) ? iso : "--"}
-            </div>
-          </div>
-
-          <div className="p-2.5 rounded-xl bg-amber-400 text-black flex flex-col justify-between shadow-sm">
-            <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase opacity-75">
-              SHUTTER
-            </span>
-            <div className="text-sm sm:text-base font-black font-mono mt-0.5 truncate">
-              {shutterLabel}
-            </div>
-          </div>
-
-          <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex flex-col justify-between">
-            <span className="text-[9px] sm:text-[10px] font-mono text-zinc-400 uppercase">
-              APERTURE
-            </span>
-            <div className="text-sm sm:text-base font-black text-white font-mono mt-0.5 truncate">
-              f/{Number.isFinite(fStop) ? fStop : "--"}
-            </div>
-          </div>
-        </div>
-
-        {/* Live Exposure Histogram */}
-        <div className="space-y-1.5">
-          <div className="relative h-20 w-full rounded-xl bg-zinc-900/60 border border-zinc-800/80 overflow-hidden px-1 pt-1">
-            <svg
-              viewBox={`0 0 ${HISTOGRAM_WIDTH} ${HISTOGRAM_HEIGHT}`}
-              preserveAspectRatio="none"
-              className="w-full h-full block"
-              aria-label="กราฟ Histogram แสดงการกระจายแสง"
-            >
-              <defs>
-                <linearGradient id="histFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#d97706" stopOpacity="0.12" />
-                </linearGradient>
-              </defs>
-
-              {/* Subtle 25/50/75% guide lines */}
-              <line
-                x1="90"
-                y1="0"
-                x2="90"
-                y2={HISTOGRAM_HEIGHT}
-                stroke="rgba(255,255,255,0.06)"
-                strokeDasharray="2 3"
-              />
-              <line
-                x1="180"
-                y1="0"
-                x2="180"
-                y2={HISTOGRAM_HEIGHT}
-                stroke="rgba(255,255,255,0.1)"
-                strokeDasharray="2 3"
-              />
-              <line
-                x1="270"
-                y1="0"
-                x2="270"
-                y2={HISTOGRAM_HEIGHT}
-                stroke="rgba(255,255,255,0.06)"
-                strokeDasharray="2 3"
-              />
-
-              {/* Shadow / Highlight Clipping Edge Indicators */}
-              {histogram.shadowClip && (
-                <rect
-                  x="0"
-                  y="0"
-                  width="5"
-                  height={HISTOGRAM_HEIGHT}
-                  fill="#3b82f6"
-                  opacity="0.6"
-                />
-              )}
-              {histogram.highlightClip && (
-                <rect
-                  x={HISTOGRAM_WIDTH - 5}
-                  y="0"
-                  width="5"
-                  height={HISTOGRAM_HEIGHT}
-                  fill="#ef4444"
-                  opacity="0.7"
-                />
-              )}
-
-              {/* Histogram Curve */}
-              <path d={histogram.areaPath} fill="url(#histFill)" />
-              <path
-                d={histogram.linePath}
-                fill="none"
-                stroke="#fbbf24"
-                strokeWidth="2"
-              />
-              <line
-                x1="0"
-                y1={HISTOGRAM_HEIGHT - 0.5}
-                x2={HISTOGRAM_WIDTH}
-                y2={HISTOGRAM_HEIGHT - 0.5}
-                stroke="#fbbf24"
-                strokeOpacity="0.55"
-              />
-            </svg>
-          </div>
-
-          <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-            <span>
-              SCENE {Math.round(sceneLux).toLocaleString()} lx · CAM{" "}
-              {Number.isFinite(cameraTargetLux)
-                ? `${Math.round(cameraTargetLux).toLocaleString()} lx`
-                : "--"}
-            </span>
-            <span className="tracking-wider">SHADOWS ← → HIGHLIGHTS</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Scene Ambient Light Control (to test how camera settings expose a real room) */}
-      <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-          <span className="text-zinc-400">
-            แสงจริงในฉากจำลอง (Scene Lux):{" "}
-            <strong className="text-amber-300">
-              {Math.round(sceneLux).toLocaleString()} lx
-            </strong>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              if (Number.isFinite(cameraTargetLux) && cameraTargetLux > 0) {
-                setSceneLux(clamp(Math.round(cameraTargetLux), 20, 20000));
-              }
-            }}
-            className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 font-bold transition-colors"
-          >
-            ปรับให้พอดี 0 EV
-          </button>
-        </div>
-
-        <input
-          type="range"
-          min="4.32"
-          max="14.29"
-          step="0.05"
-          value={sliderLogVal}
-          onChange={(e) => setSceneLux(Math.pow(2, parseFloat(e.target.value)))}
-          aria-label="ปรับระดับความสว่างของแสงในฉากจำลอง"
-          className="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
-        />
-
-        <div className="flex flex-wrap gap-1.5">
-          {SCENE_LUX_PRESETS.map((preset) => (
-            <button
-              key={preset.value}
-              type="button"
-              onClick={() => setSceneLux(preset.value)}
-              className={`text-[10px] font-mono px-2 py-1 rounded-md border transition-colors ${
-                Math.abs(sceneLux - preset.value) / preset.value < 0.08
-                  ? "bg-amber-400/20 text-amber-300 border-amber-400/50 font-bold"
-                  : "bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200"
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
         </div>
       </div>
     </div>

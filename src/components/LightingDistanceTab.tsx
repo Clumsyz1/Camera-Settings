@@ -1,18 +1,23 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Ruler, Percent, Zap, ArrowDownToLine, AlertTriangle } from "lucide-react";
 import {
-  computeLightDistance,
   computeDimmerPercent,
   computeFcToWatts,
+  computeLightDistance,
   LAMP_TYPE_SPECS,
-  type DistanceCalcMode,
   type DimmerCalcMode,
+  type DistanceCalcMode,
   type IlluminanceUnit,
-  type DistanceUnit,
   type LampTypeId,
 } from "@/lib/photometry";
+import {
+  AlertTriangle,
+  ArrowDownToLine,
+  Percent,
+  Ruler,
+  Zap,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 
 export interface LightingTabSyncProps {
   syncedLux: number;
@@ -27,7 +32,6 @@ export default function LightingDistanceTab({
   const [distMode, setDistMode] =
     useState<DistanceCalcMode>("find-illuminance");
   const [distIllumUnit, setDistIllumUnit] = useState<IlluminanceUnit>("lux");
-  const [distUnit, setDistUnit] = useState<DistanceUnit>("m");
   const [distE1, setDistE1] = useState<string>("1280");
   const [distD1, setDistD1] = useState<string>("2");
   const [distTarget, setDistTarget] = useState<string>("4");
@@ -39,15 +43,14 @@ export default function LightingDistanceTab({
         parseFloat(distE1),
         distIllumUnit,
         parseFloat(distD1),
-        distUnit,
-        parseFloat(distTarget)
+        "m",
+        parseFloat(distTarget),
       ),
-    [distMode, distE1, distIllumUnit, distD1, distUnit, distTarget]
+    [distMode, distE1, distIllumUnit, distD1, distTarget],
   );
 
-  // --- 2. Lux / FC to Dimmer % ---
+  // --- 2. Lux to Dimmer % ---
   const [dimmerMode, setDimmerMode] = useState<DimmerCalcMode>("find-percent");
-  const [dimmerUnit, setDimmerUnit] = useState<IlluminanceUnit>("lux");
   const [dimmerMax, setDimmerMax] = useState<string>("2560");
   const [dimmerInput, setDimmerInput] = useState<string>("640");
 
@@ -57,15 +60,13 @@ export default function LightingDistanceTab({
         dimmerMode,
         parseFloat(dimmerMax),
         parseFloat(dimmerInput),
-        dimmerUnit
+        "lux",
       ),
-    [dimmerMode, dimmerMax, dimmerInput, dimmerUnit]
+    [dimmerMode, dimmerMax, dimmerInput],
   );
 
-  // --- 3. FC / Lux to Watts ---
-  const [fcUnit, setFcUnit] = useState<IlluminanceUnit>("fc");
-  const [fcDistUnit, setFcDistUnit] = useState<DistanceUnit>("m");
-  const [fcIlluminance, setFcIlluminance] = useState<string>("30");
+  // --- 3. Lux to Watts ---
+  const [fcIlluminance, setFcIlluminance] = useState<string>("320");
   const [fcDistance, setFcDistance] = useState<string>("3");
   const [fcBeamAngle, setFcBeamAngle] = useState<string>("45");
   const [lampType, setLampType] = useState<LampTypeId>("hmi");
@@ -85,22 +86,20 @@ export default function LightingDistanceTab({
     () =>
       computeFcToWatts(
         parseFloat(fcIlluminance),
-        fcUnit,
+        "lux",
         parseFloat(fcDistance),
-        fcDistUnit,
+        "m",
         parseFloat(fcBeamAngle),
         parseFloat(efficacyInput),
-        parseFloat(opticalEffPercent) / 100
+        parseFloat(opticalEffPercent) / 100,
       ),
     [
       fcIlluminance,
-      fcUnit,
       fcDistance,
-      fcDistUnit,
       fcBeamAngle,
       efficacyInput,
       opticalEffPercent,
-    ]
+    ],
   );
 
   const hasSyncedExposure =
@@ -120,7 +119,7 @@ export default function LightingDistanceTab({
               <div className="flex items-center gap-2">
                 <Ruler className="w-4 h-4 text-amber-400" />
                 <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-                  ระยะไฟ (Inverse Square Law)
+                  Inverse Square Law(ระยะไฟ)
                 </h2>
               </div>
               {hasSyncedExposure && (
@@ -177,7 +176,7 @@ export default function LightingDistanceTab({
               </button>
             </div>
 
-            {/* Unit Switches */}
+            {/* Unit Switch */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
               <div className="inline-flex items-center gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
                 <button
@@ -203,30 +202,9 @@ export default function LightingDistanceTab({
                   Foot-Candle
                 </button>
               </div>
-              <div className="inline-flex items-center gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setDistUnit("m")}
-                  className={`px-2.5 py-1 rounded-md font-bold ${
-                    distUnit === "m"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  เมตร (m)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDistUnit("ft")}
-                  className={`px-2.5 py-1 rounded-md font-bold ${
-                    distUnit === "ft"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  ฟุต (ft)
-                </button>
-              </div>
+              <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400">
+                หน่วยระยะ: เมตร (m)
+              </span>
             </div>
 
             {/* Inputs */}
@@ -245,7 +223,7 @@ export default function LightingDistanceTab({
               </div>
               <div>
                 <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  ระยะเดิม d₁ ({distUnit})
+                  ระยะเดิม d₁ (m)
                 </label>
                 <input
                   type="number"
@@ -264,7 +242,7 @@ export default function LightingDistanceTab({
                   }`}
                 >
                   {distMode === "find-illuminance"
-                    ? `ระยะใหม่ d₂ (${distUnit})`
+                    ? "ระยะที่ต้องการ d₂ (m)"
                     : `แสงเป้าหมาย E₂ (${distIllumUnit.toUpperCase()})`}
                 </label>
                 <input
@@ -278,76 +256,46 @@ export default function LightingDistanceTab({
             </div>
           </div>
 
-          {/* Outputs */}
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          {/* Output */}
+          <div className="pt-2">
             <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
               <span className="text-[10px] font-mono text-zinc-500 uppercase block">
                 {distMode === "find-illuminance"
                   ? "แสงที่ระยะใหม่ (Lux / FC)"
-                  : "ระยะที่ต้องวางไฟ (m / ft)"}
+                  : "ระยะที่ต้องวางไฟ (เมตร)"}
               </span>
               <div className="text-xl sm:text-2xl font-black text-amber-400 mt-1 font-mono">
                 {!distanceResult.valid
                   ? "--"
                   : distMode === "find-illuminance"
-                  ? `${distanceResult.newLux.toFixed(1)} lx`
-                  : `${distanceResult.newDistanceMeters.toFixed(2)} m`}
+                    ? `${distanceResult.newLux.toFixed(1)} lx`
+                    : `${distanceResult.newDistanceMeters.toFixed(2)} m`}
               </div>
-              <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                {!distanceResult.valid
-                  ? "--"
-                  : distMode === "find-illuminance"
-                  ? `${distanceResult.newFC.toFixed(1)} fc`
-                  : `${distanceResult.newDistanceFeet.toFixed(2)} ft`}
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                ความต่างแสง (Stops / %)
-              </span>
-              <div
-                className={`text-xl sm:text-2xl font-black mt-1 font-mono ${
-                  !distanceResult.valid
-                    ? "text-zinc-500"
-                    : distanceResult.stopsDelta >= 0
-                    ? "text-emerald-400"
-                    : "text-blue-400"
-                }`}
-              >
-                {!distanceResult.valid
-                  ? "--"
-                  : `${distanceResult.stopsDelta >= 0 ? "+" : ""}${distanceResult.stopsDelta.toFixed(2)} EV`}
-              </div>
-              <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                {!distanceResult.valid
-                  ? "--"
-                  : `${distanceResult.percentChange.toFixed(1)}% ของแสงเดิม`}
-              </div>
+              {distMode === "find-illuminance" && (
+                <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
+                  {!distanceResult.valid
+                    ? "--"
+                    : `${distanceResult.newFC.toFixed(1)} fc`}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Card 2: Lux / FC to Dimmer % */}
+        {/* Card 2: Lux to Dimmer % */}
         <div className="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5 flex flex-col justify-between">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
               <div className="flex items-center gap-2">
                 <Percent className="w-4 h-4 text-emerald-400" />
                 <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-                  ฟุต / Lux แปลงเป็น % (Dimmer & Ratio)
+                  Lux แปลงเป็น % (Dimmer & Ratio)
                 </h2>
               </div>
               {hasSyncedExposure && dimmerMode === "find-percent" && (
                 <button
                   type="button"
-                  onClick={() =>
-                    setDimmerInput(
-                      dimmerUnit === "lux"
-                        ? syncedLux.toFixed(1)
-                        : syncedFC.toFixed(1)
-                    )
-                  }
+                  onClick={() => setDimmerInput(syncedLux.toFixed(1))}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
                 >
                   <ArrowDownToLine className="w-3 h-3" />
@@ -370,7 +318,7 @@ export default function LightingDistanceTab({
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                Lux / FC → % Dimmer
+                Lux → % Dimmer
               </button>
               <button
                 type="button"
@@ -384,44 +332,15 @@ export default function LightingDistanceTab({
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                % Dimmer → Lux / FC
+                % Dimmer → Lux
               </button>
-            </div>
-
-            {/* Unit Switch */}
-            <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-zinc-500">หน่วยความสว่างอ้างอิง:</span>
-              <div className="inline-flex items-center gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setDimmerUnit("lux")}
-                  className={`px-2.5 py-1 rounded-md font-bold ${
-                    dimmerUnit === "lux"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  Lux
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDimmerUnit("fc")}
-                  className={`px-2.5 py-1 rounded-md font-bold ${
-                    dimmerUnit === "fc"
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  Foot-Candle
-                </button>
-              </div>
             </div>
 
             {/* Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  แสงสูงสุดของโคมที่ 100% ({dimmerUnit.toUpperCase()})
+                  แสงสูงสุดของโคมที่ 100% (LUX)
                 </label>
                 <input
                   type="number"
@@ -434,7 +353,7 @@ export default function LightingDistanceTab({
               <div>
                 <label className="block text-[10px] font-mono text-emerald-400 font-bold uppercase mb-1">
                   {dimmerMode === "find-percent"
-                    ? `แสงเป้าหมาย (${dimmerUnit.toUpperCase()})`
+                    ? "แสงเป้าหมาย (LUX)"
                     : "ระดับ Dimmer (Linear %)"}
                 </label>
                 <input
@@ -475,7 +394,7 @@ export default function LightingDistanceTab({
               </div>
               <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
                 {dimmerResult.valid
-                  ? `${dimmerResult.targetLux.toFixed(0)} lx / ${dimmerResult.targetFC.toFixed(1)} fc`
+                  ? `${dimmerResult.targetLux.toFixed(0)} lx`
                   : "--"}
               </div>
             </div>
@@ -511,23 +430,19 @@ export default function LightingDistanceTab({
         </div>
       </div>
 
-      {/* Row 2: Foot-Candles / Lux to Fixture Watts */}
+      {/* Row 2: Lux to Fixture Watts */}
       <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-amber-400" />
             <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-              ฟุตแคนเดิล / Lux เป็นวัตต์ (Foot-Candles → Fixture Watts)
+              Lux เป็นวัตต์ (Lux → Fixture Watts)
             </h2>
           </div>
           {hasSyncedExposure && (
             <button
               type="button"
-              onClick={() =>
-                setFcIlluminance(
-                  fcUnit === "fc" ? syncedFC.toFixed(1) : syncedLux.toFixed(1)
-                )
-              }
+              onClick={() => setFcIlluminance(syncedLux.toFixed(1))}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400/25 transition-colors"
             >
               <ArrowDownToLine className="w-3 h-3" />
@@ -541,42 +456,22 @@ export default function LightingDistanceTab({
           <div className="lg:col-span-7 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] font-mono text-amber-400 font-bold uppercase">
-                    แสงเป้าหมาย ({fcUnit.toUpperCase()})
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setFcUnit(fcUnit === "fc" ? "lux" : "fc")}
-                    className="text-[10px] font-mono text-zinc-400 hover:text-amber-300 underline"
-                  >
-                    สลับ {fcUnit === "fc" ? "Lux" : "FC"}
-                  </button>
-                </div>
+                <label className="block text-[10px] font-mono text-amber-400 font-bold uppercase mb-1">
+                  แสงเป้าหมาย (LUX)
+                </label>
                 <input
                   type="number"
                   value={fcIlluminance}
-                  step="5"
+                  step="10"
                   onChange={(e) => setFcIlluminance(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
                 />
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] font-mono text-zinc-400 font-bold uppercase">
-                    ระยะโคม ({fcDistUnit})
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFcDistUnit(fcDistUnit === "m" ? "ft" : "m")
-                    }
-                    className="text-[10px] font-mono text-zinc-400 hover:text-amber-300 underline"
-                  >
-                    สลับ {fcDistUnit === "m" ? "ft" : "m"}
-                  </button>
-                </div>
+                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
+                  ระยะโคม (m)
+                </label>
                 <input
                   type="number"
                   value={fcDistance}
@@ -702,11 +597,6 @@ export default function LightingDistanceTab({
               <div className="text-base sm:text-lg font-bold text-teal-300 mt-1 font-mono">
                 {fcWattsResult.valid
                   ? `${fcWattsResult.beamDiameterMeters.toFixed(2)} m`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500">
-                {fcWattsResult.valid
-                  ? `${fcWattsResult.beamDiameterFeet.toFixed(1)} ft`
                   : "--"}
               </div>
             </div>

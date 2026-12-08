@@ -9,7 +9,7 @@ A client-side cinematography and studio lighting calculator built with **Next.js
 ## Features
 
 ### 1. Exposure & Shutter (`ExposureSection` + `ExposurePreviewMonitor`)
-- **Bidirectional Exposure Calculation (ISO 2720 Incident Dome, `C = 320`)**:
+- **Bidirectional Exposure Calculation (ISO 2720 Flat-Sensor Standard, `C = 250`)**:
   - **Find Light (from F-Stop):** Calculates Illuminance (`Lux` and `Foot-Candles`), Light Value (`EV`), and Reflected Luminance (`cd/m²`).
   - **Find Aperture (from Lux):** Calculates required `F-Stop`, `EV`, `Foot-Candles`, and `Luminance`.
 - **Shutter Speed / Shutter Angle Switch:** Toggle seamlessly between fraction shutter speeds (e.g., `1/48`, `1/50`, `1/120`) and cinema shutter angles + FPS (`t = Angle / (360 × FPS)`) with automatic value synchronization.
@@ -26,7 +26,7 @@ A client-side cinematography and studio lighting calculator built with **Next.js
 - Supports 1-click **Pull from Exposure** sync.
 
 ### 3. Kelvin & Color Gel (`KelvinColorTab`)
-- **Mired Shift & CTO/CTB Gel Recommender:** Computes `ΔMired = 10⁶ / K_target − 10⁶ / K_source`, recommends Rosco Cinegel CTO/CTB combinations, estimates resulting Kelvin, and calculates light loss in stops.
+- **Mired Shift & CTO/CTB Gel Recommender:** Computes `ΔMired = 10⁶ / K_target − 10⁶ / K_source`, recommends LEE Filters CTO/CTB combinations, estimates resulting Kelvin, and calculates light loss in stops.
 - **Bi-Color LED Mixing:** Bidirectional Mired-weighted color mixing (`1 / K_mix = w_W / K_W + w_D / K_D`) with visual color temperature swatches.
 
 ### 4. Base HMI & Electrical Power Load (`PowerHmiTab`)
@@ -42,19 +42,19 @@ All formulas below match the exact implementations in `src/lib/photometry.ts`, `
 
 ### 1. Exposure, Shutter & Live Preview
 
-#### Calibration Constants (ISO 2720 Incident Dome)
-- Incident calibration constant: $C = 320\ \text{lx}\cdot\text{s}$ (`INCIDENT_CONSTANT_C`)
-- Base illuminance at $\text{EV} = 0$: $E_0 = 2.5\ \text{lx}$ (`EV_LUX_BASE`)
+#### Calibration Constants
+- Incident calibration constant (ISO 2720 flat sensor): $C = 250\ \text{lx}\cdot\text{s}$ (`INCIDENT_CONSTANT_C`)
 - Reflected calibration constant: $K = 12.5\ \text{cd}\cdot\text{s/m}^2$ (`REFLECTED_CONSTANT_K`)
 - Unit conversions: $1\ \text{fc} = 10.76\ \text{lx}$, $1\ \text{m} = 3.28084\ \text{ft}$
 
 #### Photometric Exposure (`src/lib/photometry.ts`)
 - **Forward Mode (`find-light` — from F-Stop $N$, Shutter $t$, ISO $S$):**
-  $$\text{Lux} = \frac{320 \cdot N^2}{t \cdot S}, \qquad \text{FC} = \frac{\text{Lux}}{10.76}$$
+  $$\text{Lux} = \frac{N^2}{t} \times \frac{250}{S}, \qquad \text{FC} = \frac{25 \cdot N^2}{t \cdot S}$$
 - **Inverse Mode (`find-aperture` — from Lux, Shutter $t$, ISO $S$):**
-  $$N = \sqrt{\frac{\text{Lux} \cdot t \cdot S}{320}}, \qquad \text{FC} = \frac{\text{Lux}}{10.76}$$
-- **Light Value ($\text{EV}$) & Reflected Luminance ($L$, $\text{cd/m}^2$):**
-  $$\text{EV} = \log_2\!\left(\frac{\text{Lux}}{2.5}\right), \qquad L = \frac{N^2 \cdot 12.5}{t \cdot S}$$
+  $$N = \sqrt{\frac{\text{Lux} \cdot t \cdot S}{250}}, \qquad \text{FC} = \frac{\text{Lux}}{10.76}$$
+- **Exposure Value ($\text{EV}$) & Reflected Luminance ($L$, $\text{cd/m}^2$):**
+  $$\text{EV} = \log_2\!\left(\frac{N^2}{t}\right), \qquad L = \frac{2^{\text{EV}} \times 12.5}{S}$$
+  *(Also displays integer-rounded EV luminance $L_{\text{round}} = \frac{2^{\text{round}(\text{EV})} \times 12.5}{S}$.)*
 - **Exposure Status Thresholds:** $\text{EV} < 5.0$ = Under / Low Light, $5.0 \le \text{EV} \le 13.0$ = Optimal Studio Exposure, $\text{EV} > 13.0$ = Over / Harsh Light.
 
 #### Shutter Angle $\leftrightarrow$ Shutter Speed (`src/lib/photometry.ts`)
@@ -104,9 +104,9 @@ $$P\ (\text{W}) = \frac{\Phi}{\eta \times \eta_{\text{opt}}}, \qquad \text{Beam 
 
 #### Mired Shift & CTO / CTB Gel Selection
 $$M = \frac{10^6}{K}, \qquad \Delta M = \frac{10^6}{K_{\text{target}}} - \frac{10^6}{K_{\text{source}}}$$
-- Positive $\Delta M$ = Warming (**CTO**: Full `+131`, 3/4 `+105`, 1/2 `+81`, 1/4 `+42`, 1/8 `+20` Mired).
-- Negative $\Delta M$ = Cooling (**CTB**: Full `-131`, 3/4 `-105`, 1/2 `-68`, 1/4 `-35`, 1/8 `-18` Mired).
-- **Resulting Kelvin & Stop Loss** (greedy stack of up to 2 Rosco Cinegel layers):
+- Positive $\Delta M$ = Warming (**LEE CTO**: `L204` Full `+159`, `L285` 3/4 `+124`, `L205` 1/2 `+109`, `L206` 1/4 `+64`, `L223` 1/8 `+26` Mired).
+- Negative $\Delta M$ = Cooling (**LEE CTB**: `L201` Full `-137`, `L281` 3/4 `-112`, `L202` 1/2 `-78`, `L203` 1/4 `-35`, `L218` 1/8 `-18` Mired).
+- **Resulting Kelvin & Stop Loss** (greedy stack of up to 2 LEE Filters layers):
   $$K_{\text{result}} = \frac{10^6}{M_{\text{source}} + \sum \Delta M_{\text{gel}}}, \qquad \text{Stop Loss} = \sum \text{StopLoss}_{\text{gel}}$$
 
 #### Bi-Color LED Mired-Weighted Mixing
@@ -156,7 +156,7 @@ src/
 │   ├── ExposureSection.tsx          # Exposure calculator, presets, shot history, and CSV export
 │   ├── ExposurePreviewMonitor.tsx   # Interactive 16:9 SVG viewfinder and live histogram
 │   ├── LightingDistanceTab.tsx      # Inverse Square Law, Dimmer %, and FC-to-Watts calculators
-│   ├── KelvinColorTab.tsx           # Mired shift, Rosco gel recommender, and Bi-Color mixing
+│   ├── KelvinColorTab.tsx           # Mired shift, LEE Filters gel recommender, and Bi-Color mixing
 │   └── PowerHmiTab.tsx              # HMI flicker-free checker, HMI specs, and power load sheet
 └── lib/
     ├── photometry.ts                # Exposure, shutter, distance, dimmer, and solid-angle math

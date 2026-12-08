@@ -201,10 +201,12 @@ export default function ExposureSection({
   // Derived photometric outputs
   const {
     evValue,
+    roundedEvInt,
     luxValue,
     footCandlesValue,
     fStopValue,
     luminanceCdM2Value,
+    luminanceRoundedEvValue,
     luxNumeric,
     fcNumeric,
     lightStatus,
@@ -212,7 +214,13 @@ export default function ExposureSection({
     sceneExample,
   } = useMemo(
     () =>
-      computeExposure(calcMode, fStopInput, luxInput, shutterSeconds, isoInput),
+      computeExposure(
+        calcMode,
+        fStopInput,
+        luxInput,
+        shutterSeconds,
+        isoInput,
+      ),
     [calcMode, fStopInput, luxInput, shutterSeconds, isoInput],
   );
 
@@ -569,57 +577,6 @@ export default function ExposureSection({
               </div>
             </div>
           </div>
-
-          {/* Studio presets */}
-          <div className="pt-2">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block mb-2">
-              พรีเซ็ตสตูดิโอยอดนิยม:
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShutterSpeedInput("1/48");
-                  setFpsInput("24");
-                  setShutterAngleInput("180");
-                  setIsoInput("800");
-                  setCctInput("5600");
-                  setFStopInput("1.8");
-                }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700"
-              >
-                Apple Log (24p ISO 800)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShutterSpeedInput("1/50");
-                  setFpsInput("25");
-                  setShutterAngleInput("180");
-                  setIsoInput("100");
-                  setCctInput("3200");
-                  setFStopInput("2.8");
-                }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700"
-              >
-                สตูดิโอ (25p ทังสเตน)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShutterSpeedInput("1/120");
-                  setFpsInput("60");
-                  setShutterAngleInput("180");
-                  setIsoInput("400");
-                  setCctInput("6500");
-                  setFStopInput("2.0");
-                }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700"
-              >
-                สโลว์โมชั่น (60p 1/120)
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Right column: Live Interactive Exposure Preview Monitor */}
@@ -753,34 +710,11 @@ export default function ExposureSection({
             <div className="text-lg sm:text-2xl font-bold text-teal-300 mt-1 font-mono">
               {luminanceCdM2Value}
             </div>
-          </div>
-        </div>
-
-        {/* ND Filter reference guide */}
-        <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-zinc-300 font-bold uppercase text-xs">
-              คำแนะนำการใช้ ND Filter:
-            </span>
-            <span className="text-[10px] text-amber-400">Target 180°</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px]">
-            <div className="bg-zinc-900 p-1.5 rounded">
-              <div className="text-zinc-500">ND 0.3 (1 สต็อป)</div>
-              <div className="text-white font-bold">วันมีเมฆครึ้ม</div>
-            </div>
-            <div className="bg-zinc-900 p-1.5 rounded">
-              <div className="text-zinc-500">ND 0.9 (3 สต็อป)</div>
-              <div className="text-white font-bold">ในร่มโปร่ง</div>
-            </div>
-            <div className="bg-zinc-900 p-1.5 rounded">
-              <div className="text-zinc-500">ND 1.8 (6 สต็อป)</div>
-              <div className="text-white font-bold">แดดจ้ากลางแจ้ง</div>
-            </div>
-            <div className="bg-zinc-900 p-1.5 rounded">
-              <div className="text-zinc-500">ND 3.0 (10 สต็อป)</div>
-              <div className="text-white font-bold">แดดจัดริมทะเล</div>
-            </div>
+            {roundedEvInt !== null && (
+              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
+                ปัด EV={roundedEvInt} → {luminanceRoundedEvValue}
+              </div>
+            )}
           </div>
         </div>
       </div>

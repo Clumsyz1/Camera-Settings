@@ -4,10 +4,11 @@ export type LightStatus = "under" | "optimal" | "over";
 export type IlluminanceUnit = "lux" | "fc";
 export type DistanceUnit = "m" | "ft";
 
-// ISO 2720 photometric calibration constants (matched to 1/50s incident dome chart)
-export const INCIDENT_CONSTANT_C = 320;
-export const EV_LUX_BASE = 2.5;
+// ISO 2720 flat-sensor incident calibration constant (textbook p.53): C = 250
+// Textbook Foot-Candle constant: C_fc = 25
+export const INCIDENT_FC_CONSTANT = 25;
 export const LUX_PER_FOOT_CANDLE = 10.76;
+export const INCIDENT_CONSTANT_C = 250;
 export const FEET_PER_METER = 3.28084;
 export const REFLECTED_CONSTANT_K = 12.5;
 
@@ -75,7 +76,7 @@ export function resolveShutterSeconds(
   shutterMode: ShutterMode,
   shutterSpeedInput: string,
   shutterAngleInput: string,
-  fpsInput: string
+  fpsInput: string,
 ): number {
   if (shutterMode === "speed") {
     return parseFraction(shutterSpeedInput);
@@ -96,10 +97,12 @@ export function resolveShutterSeconds(
 
 export interface ExposureResult {
   evValue: string;
+  roundedEvInt: number | null;
   luxValue: string;
   footCandlesValue: string;
   fStopValue: string;
   luminanceCdM2Value: string;
+  luminanceRoundedEvValue: string;
   luxNumeric: number;
   fcNumeric: number;
   lightStatus: LightStatus;
@@ -112,14 +115,16 @@ export function computeExposure(
   fStopInput: string,
   luxInput: string,
   shutterSeconds: number,
-  isoInput: string
+  isoInput: string,
 ): ExposureResult {
   const emptyResult: ExposureResult = {
     evValue: "--",
+    roundedEvInt: null,
     luxValue: "--",
     footCandlesValue: "--",
     fStopValue: "--",
     luminanceCdM2Value: "--",
+    luminanceRoundedEvValue: "--",
     luxNumeric: NaN,
     fcNumeric: NaN,
     lightStatus: "optimal",
@@ -147,20 +152,33 @@ export function computeExposure(
     if (!Number.isFinite(parsedFStop) || parsedFStop <= 0) return emptyResult;
 
     fStop = parsedFStop;
-    lux = (INCIDENT_CONSTANT_C * fStop * fStop) / (shutterSeconds * iso);
-    footCandles = lux / LUX_PER_FOOT_CANDLE;
+    // Textbook p.53 ISO 2720 flat sensor formula: E (lx) = (N^2 / t) * (250 / S)
+    lux = ((fStop * fStop) / shutterSeconds) * (INCIDENT_CONSTANT_C / iso);
+    // Textbook Foot-Candle formula: fc = (25 * N^2) / (t * S)
+    footCandles =
+      (INCIDENT_FC_CONSTANT * fStop * fStop) / (shutterSeconds * iso);
   } else {
     const parsedLux = parseFloat(luxInput);
     if (!Number.isFinite(parsedLux) || parsedLux <= 0) return emptyResult;
 
     lux = parsedLux;
-    fStop = Math.sqrt((lux * shutterSeconds * iso) / INCIDENT_CONSTANT_C);
     footCandles = lux / LUX_PER_FOOT_CANDLE;
+    // Inverse of E = (N^2 / t) * (250 / S) => N = sqrt((E * t * S) / 250)
+    fStop = Math.sqrt((lux * shutterSeconds * iso) / INCIDENT_CONSTANT_C);
   }
 
-  const lightEV = Math.log2(lux / EV_LUX_BASE);
-  const luminanceCdM2 =
-    (fStop * fStop * REFLECTED_CONSTANT_K) / (shutterSeconds * iso);
+  // Textbook Camera EV: EV = log2(N^2 / t) (exact equivalent of 3.321928 * log10(N^2 / t))
+  const cameraEV = Math.log2((fStop * fStop) / shutterSeconds);
+  const evRounded2 = Number(cameraEV.toFixed(2));
+  // Luminance: L = (2^EV * K) / S using 2-decimal displayed EV so hand calculation matches
+  const luminanceCdM2 = (Math.pow(2, evRounded2) * REFLECTED_CONSTANT_K) / iso;
+  // Integer-rounded EV Luminance (for textbook examples that round EV before substituting)
+  const roundedEvInt = Math.round(cameraEV);
+  const luminanceRoundedEv =
+    (Math.pow(2, roundedEvInt) * REFLECTED_CONSTANT_K) / iso;
+
+  // ISO-100 normalized EV used strictly for real-world lighting status & scene comparison
+  const lightEV = cameraEV - Math.log2(iso / 100);
 
   let lightStatus: LightStatus = "optimal";
   let statusText = "🟢 ระดับแสงปลอดภัย (Optimal Studio Exposure)";
@@ -173,11 +191,13 @@ export function computeExposure(
   }
 
   return {
-    evValue: lightEV.toFixed(2),
+    evValue: cameraEV.toFixed(2),
+    roundedEvInt,
     luxValue: lux.toFixed(2),
     footCandlesValue: footCandles.toFixed(2),
     fStopValue: fStop.toFixed(2),
     luminanceCdM2Value: luminanceCdM2.toFixed(2),
+    luminanceRoundedEvValue: luminanceRoundedEv.toFixed(2),
     luxNumeric: lux,
     fcNumeric: footCandles,
     lightStatus,
@@ -208,7 +228,7 @@ export function computeLightDistance(
   illuminanceUnit: IlluminanceUnit,
   initialDistance: number,
   distanceUnit: DistanceUnit,
-  targetValue: number
+  targetValue: number,
 ): LightDistanceResult {
   const invalid: LightDistanceResult = {
     valid: false,
@@ -288,7 +308,7 @@ export function computeDimmerPercent(
   mode: DimmerCalcMode,
   maxOutput: number,
   inputValue: number,
-  unit: IlluminanceUnit
+  unit: IlluminanceUnit,
 ): DimmerPercentResult {
   const invalid: DimmerPercentResult = {
     valid: false,
@@ -426,7 +446,7 @@ export function computeFcToWatts(
   distanceUnit: DistanceUnit,
   beamAngleDeg: number,
   efficacyLmPerW: number,
-  opticalEfficiency: number
+  opticalEfficiency: number,
 ): FcToWattsResult {
   const invalid: FcToWattsResult = {
     valid: false,
@@ -459,9 +479,7 @@ export function computeFcToWatts(
   }
 
   const luxValue =
-    illuminanceUnit === "lux"
-      ? illuminance
-      : illuminance * LUX_PER_FOOT_CANDLE;
+    illuminanceUnit === "lux" ? illuminance : illuminance * LUX_PER_FOOT_CANDLE;
   const distanceMeters =
     distanceUnit === "m" ? distance : distance / FEET_PER_METER;
   const halfAngleRad = ((beamAngleDeg / 2) * Math.PI) / 180;

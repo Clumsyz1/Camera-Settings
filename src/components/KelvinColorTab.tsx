@@ -7,7 +7,8 @@ import {
   computeBiColorMix,
   solveBiColorRatio,
   kelvinToHex,
-  STANDARD_GELS,
+  GELS_BY_BRAND,
+  type GelBrand,
 } from "@/lib/color";
 
 export interface KelvinTabSyncProps {
@@ -16,12 +17,21 @@ export interface KelvinTabSyncProps {
 
 export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
   // --- 1. Mired Shift & CTO/CTB Gel ---
+  const [gelBrand, setGelBrand] = useState<GelBrand>("lee");
   const [sourceKelvin, setSourceKelvin] = useState<string>("5600");
   const [targetKelvin, setTargetKelvin] = useState<string>("3200");
 
+  const brandLabel = gelBrand === "lee" ? "LEE Filters" : "Rosco Cinegel";
+  const activeGels = GELS_BY_BRAND[gelBrand];
+
   const gelResult = useMemo(
-    () => computeKelvinGel(parseFloat(sourceKelvin), parseFloat(targetKelvin)),
-    [sourceKelvin, targetKelvin]
+    () =>
+      computeKelvinGel(
+        parseFloat(sourceKelvin),
+        parseFloat(targetKelvin),
+        gelBrand,
+      ),
+    [sourceKelvin, targetKelvin, gelBrand],
   );
 
   // --- 2. Bi-Color LED Mixing ---
@@ -81,6 +91,32 @@ export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
               )}
             </div>
 
+            {/* Gel Brand Toggle */}
+            <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => setGelBrand("lee")}
+                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                  gelBrand === "lee"
+                    ? "bg-amber-400 text-black"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                LEE Filters
+              </button>
+              <button
+                type="button"
+                onClick={() => setGelBrand("rosco")}
+                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                  gelBrand === "rosco"
+                    ? "bg-amber-400 text-black"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                Rosco Cinegel
+              </button>
+            </div>
+
             {/* Source & Target Kelvin Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -134,22 +170,6 @@ export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
                     onChange={(e) => setTargetKelvin(e.target.value)}
                     className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-base font-bold text-white outline-none font-mono"
                   />
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    { label: "3200K", val: "3200" },
-                    { label: "4300K", val: "4300" },
-                    { label: "5600K", val: "5600" },
-                  ].map((preset) => (
-                    <button
-                      key={preset.val}
-                      type="button"
-                      onClick={() => setTargetKelvin(preset.val)}
-                      className="text-[10px] font-mono px-2 py-1 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
@@ -229,7 +249,7 @@ export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
 
             <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-mono text-zinc-400">
-                เจลที่แนะนำ (Rosco Cinegel):
+                เจลที่แนะนำ ({brandLabel}):
               </span>
               {!gelResult.valid ? (
                 <span className="text-xs font-mono text-zinc-500">--</span>
@@ -427,7 +447,7 @@ export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
       <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-            ตารางอ้างอิงเจลมาตรฐาน (Rosco Cinegel CTO / CTB)
+            ตารางอ้างอิงเจลมาตรฐาน ({brandLabel} CTO / CTB)
           </h3>
           <span className="text-[11px] font-mono text-zinc-500 flex items-center gap-1">
             <span>CTO อุ่นขึ้น (+)</span>
@@ -448,7 +468,7 @@ export default function KelvinColorTab({ syncedCct }: KelvinTabSyncProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/70">
-              {STANDARD_GELS.map((gel) => (
+              {activeGels.map((gel) => (
                 <tr key={gel.code} className="hover:bg-zinc-800/30">
                   <td className="py-2 text-zinc-300">{gel.code}</td>
                   <td className="py-2 font-bold text-white">{gel.name}</td>
