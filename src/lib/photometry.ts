@@ -207,66 +207,93 @@ export function computeExposure(
 }
 
 // ============================================================================
-// 1. Inverse Square Law (Point-Source Illuminance: E = (I * cos(theta)) / D^2)
+// 1. Inverse Square Law (Vertical Illuminance: Z = H - Y, T = sqrt(d^2 + Z^2)
+//    or T = d / cos(theta), E = (I * d) / T^3 = (I * cos(theta)) / T^2)
 // ============================================================================
 
-export type DistanceCalcMode = "find-illuminance" | "find-distance";
+export type DistanceMeasureMode = "height" | "angle";
 
 export interface LightDistanceResult {
   valid: boolean;
+  heightDiffZ: number;
+  throwMeters: number;
+  angleDegrees: number;
+  cosAngle: number;
   illuminanceLux: number;
   illuminanceFC: number;
-  distanceMeters: number;
-  cosTheta: number;
 }
 
 export function computeLightDistance(
-  mode: DistanceCalcMode,
+  mode: DistanceMeasureMode,
   intensityCandela: number,
-  angleDegrees: number,
-  targetValue: number,
+  horizontalDistanceMeters: number,
+  lampHeightOrAngle: number,
+  targetHeightMeters = 0,
 ): LightDistanceResult {
   const invalid: LightDistanceResult = {
     valid: false,
+    heightDiffZ: NaN,
+    throwMeters: NaN,
+    angleDegrees: NaN,
+    cosAngle: NaN,
     illuminanceLux: NaN,
     illuminanceFC: NaN,
-    distanceMeters: NaN,
-    cosTheta: NaN,
   };
 
   if (
     !Number.isFinite(intensityCandela) ||
-    !Number.isFinite(angleDegrees) ||
-    !Number.isFinite(targetValue) ||
+    !Number.isFinite(horizontalDistanceMeters) ||
+    !Number.isFinite(lampHeightOrAngle) ||
     intensityCandela <= 0 ||
-    angleDegrees < 0 ||
-    angleDegrees >= 90 ||
-    targetValue <= 0
+    horizontalDistanceMeters <= 0
   ) {
     return invalid;
   }
 
-  const cosTheta = Math.cos((angleDegrees * Math.PI) / 180);
-  if (cosTheta <= 0) return invalid;
+  let heightDiffZ = 0;
+  let throwMeters = 0;
+  let angleDegrees = 0;
+  let cosAngle = 0;
 
-  let illuminanceLux = 0;
-  let distanceMeters = 0;
-
-  if (mode === "find-illuminance") {
-    distanceMeters = targetValue;
-    illuminanceLux =
-      (intensityCandela * cosTheta) / (distanceMeters * distanceMeters);
+  if (mode === "height") {
+    if (
+      !Number.isFinite(targetHeightMeters) ||
+      lampHeightOrAngle < 0 ||
+      targetHeightMeters < 0
+    ) {
+      return invalid;
+    }
+    heightDiffZ = lampHeightOrAngle - targetHeightMeters;
+    throwMeters = Math.sqrt(
+      horizontalDistanceMeters * horizontalDistanceMeters +
+        heightDiffZ * heightDiffZ,
+    );
+    cosAngle = horizontalDistanceMeters / throwMeters;
+    angleDegrees =
+      (Math.atan2(Math.abs(heightDiffZ), horizontalDistanceMeters) * 180) /
+      Math.PI;
   } else {
-    illuminanceLux = targetValue;
-    distanceMeters = Math.sqrt((intensityCandela * cosTheta) / illuminanceLux);
+    if (lampHeightOrAngle < 0 || lampHeightOrAngle >= 90) return invalid;
+    angleDegrees = lampHeightOrAngle;
+    const angleRadians = (angleDegrees * Math.PI) / 180;
+    cosAngle = Math.cos(angleRadians);
+    if (cosAngle <= 0) return invalid;
+    throwMeters = horizontalDistanceMeters / cosAngle;
+    heightDiffZ = horizontalDistanceMeters * Math.tan(angleRadians);
   }
+
+  // E = (I * d) / T^3 = (I * cos(theta)) / T^2
+  const illuminanceLux =
+    (intensityCandela * horizontalDistanceMeters) / Math.pow(throwMeters, 3);
 
   return {
     valid: true,
+    heightDiffZ,
+    throwMeters,
+    angleDegrees,
+    cosAngle,
     illuminanceLux,
     illuminanceFC: illuminanceLux / LUX_PER_FOOT_CANDLE,
-    distanceMeters,
-    cosTheta,
   };
 }
 

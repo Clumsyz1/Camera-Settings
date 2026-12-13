@@ -6,12 +6,13 @@ import {
   computeLightDistance,
   LAMP_TYPE_SPECS,
   type DimmerCalcMode,
-  type DistanceCalcMode,
+  type DistanceMeasureMode,
   type LampTypeId,
 } from "@/lib/photometry";
 import {
   AlertTriangle,
   ArrowDownToLine,
+  ArrowRightLeft,
   Percent,
   Ruler,
   Zap,
@@ -27,22 +28,33 @@ export default function LightingDistanceTab({
   syncedLux,
   syncedFC,
 }: LightingTabSyncProps) {
-  // --- 1. Inverse Square Law (E = I * cos(theta) / D^2) ---
-  const [distMode, setDistMode] =
-    useState<DistanceCalcMode>("find-illuminance");
-  const [distIntensity, setDistIntensity] = useState<string>("10000");
-  const [distAngle, setDistAngle] = useState<string>("0");
-  const [distTarget, setDistTarget] = useState<string>("4");
+  // --- 1. Inverse Square Law (H, Y, d or Angle, d -> Throw T, E = I*d/T^3) ---
+  const [distMode, setDistMode] = useState<DistanceMeasureMode>("height");
+  const [distIntensity, setDistIntensity] = useState<string>("10800");
+  const [distLampHeight, setDistLampHeight] = useState<string>("3.2");
+  const [distTargetHeight, setDistTargetHeight] = useState<string>("1.7");
+  const [distAngle, setDistAngle] = useState<string>("36.9");
+  const [distHorizontal, setDistHorizontal] = useState<string>("2");
 
   const distanceResult = useMemo(
     () =>
       computeLightDistance(
         distMode,
         parseFloat(distIntensity),
-        parseFloat(distAngle),
-        parseFloat(distTarget),
+        parseFloat(distHorizontal),
+        distMode === "height"
+          ? parseFloat(distLampHeight)
+          : parseFloat(distAngle),
+        parseFloat(distTargetHeight),
       ),
-    [distMode, distIntensity, distAngle, distTarget],
+    [
+      distMode,
+      distIntensity,
+      distHorizontal,
+      distLampHeight,
+      distTargetHeight,
+      distAngle,
+    ],
   );
 
   // --- 2. Lux to Dimmer % ---
@@ -89,13 +101,7 @@ export default function LightingDistanceTab({
         parseFloat(efficacyInput),
         parseFloat(opticalEffPercent) / 100,
       ),
-    [
-      fcIlluminance,
-      fcDistance,
-      fcBeamAngle,
-      efficacyInput,
-      opticalEffPercent,
-    ],
+    [fcIlluminance, fcDistance, fcBeamAngle, efficacyInput, opticalEffPercent],
   );
 
   const hasSyncedExposure =
@@ -103,6 +109,14 @@ export default function LightingDistanceTab({
     syncedLux > 0 &&
     Number.isFinite(syncedFC) &&
     syncedFC > 0;
+
+  // --- 4. Standalone Lux -> FC Converter (Lux * 0.0929) ---
+  const [convertLuxInput, setConvertLuxInput] = useState<string>("1000");
+  const convertedFc = useMemo(() => {
+    const val = parseFloat(convertLuxInput);
+    if (!Number.isFinite(val) || val < 0) return NaN;
+    return val * 0.0929;
+  }, [convertLuxInput]);
 
   return (
     <div className="space-y-8">
@@ -118,55 +132,46 @@ export default function LightingDistanceTab({
                   Inverse Square Law (ระยะไฟ)
                 </h2>
               </div>
-              {hasSyncedExposure && distMode === "find-distance" && (
-                <button
-                  type="button"
-                  onClick={() => setDistTarget(syncedLux.toFixed(1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400/25 transition-colors"
-                >
-                  <ArrowDownToLine className="w-3 h-3" />
-                  <span>ดึงค่าจาก Exposure</span>
-                </button>
-              )}
+              <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+                E = (I × d) / T³
+              </span>
             </div>
 
-            {/* Mode Toggle */}
+            {/* Measure Mode Toggle */}
             <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
               <button
                 type="button"
-                onClick={() => {
-                  setDistMode("find-illuminance");
-                  setDistTarget("4");
-                }}
+                onClick={() => setDistMode("height")}
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
-                  distMode === "find-illuminance"
+                  distMode === "height"
                     ? "bg-amber-400 text-black"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                หาความเข้มแสง (E)
+                วัดความสูง (H, Y, d)
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setDistMode("find-distance");
-                  setDistTarget("320");
-                }}
+                onClick={() => setDistMode("angle")}
                 className={`py-2 rounded-lg text-xs font-bold transition-all ${
-                  distMode === "find-distance"
+                  distMode === "angle"
                     ? "bg-emerald-400 text-black"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                หาระยะห่าง (D)
+                วัดมุมก้ม (θ, d)
               </button>
             </div>
 
             {/* Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              className={`grid grid-cols-1 gap-3 ${
+                distMode === "height" ? "sm:grid-cols-2" : "sm:grid-cols-3"
+              }`}
+            >
               <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  ความเข้มแสง I (cd)
+                <label className="block text-[10px] font-mono text-amber-400 font-bold mb-1">
+                  ความแรงโคม I (cd)
                 </label>
                 <input
                   type="number"
@@ -176,66 +181,120 @@ export default function LightingDistanceTab({
                   className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
                 />
               </div>
+
+              {distMode === "height" ? (
+                <>
+                  <div>
+                    <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
+                      ความสูงโคมจากพื้น H (m)
+                    </label>
+                    <input
+                      type="number"
+                      value={distLampHeight}
+                      min="0"
+                      step="0.1"
+                      onChange={(e) => setDistLampHeight(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
+                      ความสูงตัวแบบ Y (m)
+                    </label>
+                    <input
+                      type="number"
+                      value={distTargetHeight}
+                      min="0"
+                      step="0.1"
+                      onChange={(e) => setDistTargetHeight(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
+                    มุมก้มหัวโคม θ (°)
+                  </label>
+                  <input
+                    type="number"
+                    value={distAngle}
+                    min="0"
+                    max="89"
+                    step="0.5"
+                    onChange={(e) => setDistAngle(e.target.value)}
+                    className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
+                  />
+                </div>
+              )}
+
               <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  มุมตกกระทบ θ (°)
+                <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
+                  ระยะห่างบนพื้น d (m)
                 </label>
                 <input
                   type="number"
-                  value={distAngle}
-                  min="0"
-                  max="89"
-                  step="5"
-                  onChange={(e) => setDistAngle(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
-              <div>
-                <label
-                  className={`block text-[10px] font-mono font-bold uppercase mb-1 ${
-                    distMode === "find-illuminance"
-                      ? "text-amber-400"
-                      : "text-emerald-400"
-                  }`}
-                >
-                  {distMode === "find-illuminance"
-                    ? "ระยะห่าง D (m)"
-                    : "แสงเป้าหมาย E (LUX)"}
-                </label>
-                <input
-                  type="number"
-                  value={distTarget}
-                  step={distMode === "find-illuminance" ? "0.5" : "10"}
-                  onChange={(e) => setDistTarget(e.target.value)}
+                  value={distHorizontal}
+                  min="0.1"
+                  step="0.5"
+                  onChange={(e) => setDistHorizontal(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
                 />
               </div>
             </div>
 
             <p className="text-[11px] font-mono text-zinc-500">
-              สูตร: E = (I × cos θ) / D² • D = √((I × cos θ) / E)
+              {distMode === "height"
+                ? "สูตร: Z = H − Y, T = √(d² + Z²), E = (I × d) / T³"
+                : "สูตร: T = d / cos θ, Z = d × tan θ, E = (I × d) / T³"}
             </p>
           </div>
 
-          {/* Output */}
-          <div className="pt-2">
-            <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+          {/* Outputs */}
+          <div className="grid grid-cols-3 gap-2.5 pt-2">
+            <div className="p-3 rounded-2xl bg-zinc-950 border border-amber-500/30 text-center">
               <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                {distMode === "find-illuminance"
-                  ? "ความเข้มแสง E (Illuminance)"
-                  : "ระยะห่าง D (เมตร)"}
+                Illuminance (E)
               </span>
-              <div className="text-xl sm:text-2xl font-black text-amber-400 mt-1 font-mono">
-                {!distanceResult.valid
-                  ? "--"
-                  : distMode === "find-illuminance"
-                    ? `${distanceResult.illuminanceLux.toFixed(2)} lx`
-                    : `${distanceResult.distanceMeters.toFixed(2)} m`}
+              <div className="text-lg sm:text-2xl font-black text-amber-400 mt-1 font-mono">
+                {distanceResult.valid
+                  ? `${Math.round(distanceResult.illuminanceLux).toLocaleString()}`
+                  : "--"}
               </div>
-              <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                {!distanceResult.valid
-                  ? "--"
-                  : `cos(${distAngle || "0"}°) = ${distanceResult.cosTheta.toFixed(4)}`}
+              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
+                Lux
+              </div>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
+                Throw (T)
+              </span>
+              <div className="text-lg sm:text-2xl font-black text-white mt-1 font-mono">
+                {distanceResult.valid
+                  ? `${distanceResult.throwMeters.toFixed(2)} m`
+                  : "--"}
+              </div>
+              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
+                {distanceResult.valid
+                  ? `Z = ${distanceResult.heightDiffZ.toFixed(2)} m`
+                  : "--"}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
+                Angle / cos θ
+              </span>
+              <div className="text-lg sm:text-2xl font-black text-teal-300 mt-1 font-mono">
+                {distanceResult.valid
+                  ? `${distanceResult.angleDegrees.toFixed(1)}°`
+                  : "--"}
+              </div>
+              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
+                {distanceResult.valid
+                  ? `cos = ${distanceResult.cosAngle.toFixed(3)}`
+                  : "--"}
               </div>
             </div>
           </div>
@@ -558,6 +617,60 @@ export default function LightingDistanceTab({
                   ? `${fcWattsResult.beamDiameterMeters.toFixed(2)} m`
                   : "--"}
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 3: Standalone Lux -> Foot-Candle Converter */}
+      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+          <div className="flex items-center gap-2">
+            <ArrowRightLeft className="w-4 h-4 text-emerald-400" />
+            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+              แปลงค่า Lux → Foot-Candle (FC)
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            {hasSyncedExposure && (
+              <button
+                type="button"
+                onClick={() => setConvertLuxInput(syncedLux.toFixed(1))}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
+              >
+                <ArrowDownToLine className="w-3 h-3" />
+                <span>ดึงค่าจาก Exposure</span>
+              </button>
+            )}
+            <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              FC = Lux × 0.0929
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div className="sm:col-span-6">
+            <label className="block text-[10px] font-mono text-emerald-400 font-bold uppercase mb-1">
+              ค่าความสว่าง (Lux)
+            </label>
+            <input
+              type="number"
+              value={convertLuxInput}
+              min="0"
+              step="10"
+              onChange={(e) => setConvertLuxInput(e.target.value)}
+              className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
+            />
+          </div>
+
+          <div className="sm:col-span-6 p-4 rounded-2xl bg-zinc-950 border border-emerald-500/30 text-center">
+            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
+              Foot-Candle (FC)
+            </span>
+            <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
+              {Number.isFinite(convertedFc)
+                ? `${convertedFc.toFixed(2)} fc`
+                : "--"}
             </div>
           </div>
         </div>
