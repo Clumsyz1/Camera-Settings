@@ -1,6 +1,9 @@
 "use client";
 
 import ExposurePreviewMonitor from "@/components/ExposurePreviewMonitor";
+import { MetricTile } from "@/components/ui/MetricTile";
+import { NumericField } from "@/components/ui/NumericField";
+import { SectionCard } from "@/components/ui/SectionCard";
 import {
   computeExposure,
   formatAngle,
@@ -244,23 +247,23 @@ export default function ExposureSection({
   );
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editNameText, setEditNameText] = useState<string>("");
+  const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [justSaved, setJustSaved] = useState<boolean>(false);
 
   const saveToHistory = () => {
-    const defaultName = `ช็อต ${new Date().toLocaleDateString("th-TH", {
+    const now = new Date();
+    const defaultName = `ช็อต ${now.toLocaleDateString("th-TH", {
       day: "2-digit",
       month: "2-digit",
       year: "2-digit",
-    })} ${new Date().toLocaleTimeString("th-TH", {
+    })} ${now.toLocaleTimeString("th-TH", {
       hour: "2-digit",
       minute: "2-digit",
     })}`;
 
-    const userName = prompt("ตั้งชื่อรายการสำหรับบันทึกค่าแสงนี้", defaultName);
-    const logName = (userName && userName.trim()) || defaultName;
-
     const newEntry: LogEntry = {
       id: Date.now(),
-      name: logName,
+      name: defaultName,
       mode: calcMode === "find-light" ? "หาแสงที่ต้องใช้" : "หารูรับแสง",
       n: calcMode === "find-light" ? fStopInput : fStopValue,
       t: shutterMode === "speed" ? shutterSpeedInput : derivedSpeedLabel,
@@ -276,6 +279,8 @@ export default function ExposureSection({
     };
 
     persistHistoryLogs([newEntry, ...historyLogs]);
+    setJustSaved(true);
+    window.setTimeout(() => setJustSaved(false), 1800);
   };
 
   const deleteEntry = (id: number) => {
@@ -289,16 +294,15 @@ export default function ExposureSection({
 
   const saveRename = (id: number) => {
     const updated = historyLogs.map((item) =>
-      item.id === id ? { ...item, name: editNameText || item.name } : item,
+      item.id === id ? { ...item, name: editNameText.trim() || item.name } : item,
     );
     persistHistoryLogs(updated);
     setEditingId(null);
   };
 
   const clearAllHistory = () => {
-    if (confirm("คุณต้องการล้างข้อมูลบันทึกค่าแสงทั้งหมดจริงหรือไม่?")) {
-      persistHistoryLogs([]);
-    }
+    persistHistoryLogs([]);
+    setConfirmClear(false);
   };
 
   const escapeCsvCell = (
@@ -368,28 +372,34 @@ export default function ExposureSection({
   };
 
   const content = (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Calculation mode toggle */}
       <div className="flex justify-center">
-        <div className="w-full max-w-md p-1 sm:p-1.5 rounded-2xl bg-zinc-900 border border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-1">
+        <div
+          role="group"
+          aria-label="โหมดการคำนวณ Exposure"
+          className="w-full max-w-md p-1 rounded-xl bg-zinc-950 border border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-1"
+        >
           <button
             type="button"
+            aria-pressed={calcMode === "find-light"}
             onClick={() => setCalcMode("find-light")}
-            className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-center ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors text-center ${
               calcMode === "find-light"
-                ? "bg-amber-400 text-black shadow-md"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-400 text-zinc-950 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
             }`}
           >
             1. หาแสงที่ต้องใช้ (จาก F-Stop)
           </button>
           <button
             type="button"
+            aria-pressed={calcMode === "find-aperture"}
             onClick={() => setCalcMode("find-aperture")}
-            className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition-all text-center ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors text-center ${
               calcMode === "find-aperture"
-                ? "bg-emerald-400 text-black shadow-md"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
             }`}
           >
             2. หารูรับแสง (จาก Lux)
@@ -397,96 +407,96 @@ export default function ExposureSection({
         </div>
       </div>
 
-      {/* 2-column layout: Inputs & Photometric Outputs */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {/* 2-column layout: Inputs & Live Preview Monitor */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left column: Inputs */}
-        <div className="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-          <div className="flex items-center gap-2 pb-2 border-b border-zinc-800">
-            <Sliders className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+        <SectionCard className="lg:col-span-6 space-y-5">
+          <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.08]">
+            <Sliders className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-100">
               1. เลือกโหมดและกรอกข้อมูล
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {calcMode === "find-light" ? (
-              <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono text-amber-400 font-bold uppercase tracking-wider mb-1.5">
-                  รูรับแสง (F-Stop)
-                </label>
-                <input
-                  type="number"
-                  value={fStopInput}
-                  step="0.1"
-                  onChange={(e) => setFStopInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                wrapperClassName="sm:col-span-2"
+                label="รูรับแสง (F-Stop)"
+                accent="amber"
+                unit="ƒ/"
+                type="number"
+                value={fStopInput}
+                step="0.1"
+                onChange={(e) => setFStopInput(e.target.value)}
+              />
             ) : (
-              <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono text-emerald-400 font-bold uppercase tracking-wider mb-1.5">
-                  แสงตกกระทบ (Illuminance — Lux)
-                </label>
-                <input
-                  type="number"
-                  value={luxInput}
-                  step="10"
-                  onChange={(e) => setLuxInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                wrapperClassName="sm:col-span-2"
+                label="แสงตกกระทบ (Illuminance)"
+                accent="emerald"
+                unit="lx"
+                type="number"
+                value={luxInput}
+                step="10"
+                onChange={(e) => setLuxInput(e.target.value)}
+              />
             )}
 
             {/* Shutter Control Block: Shutter Speed / Shutter Angle Switch */}
-            <div className="sm:col-span-2 p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/90 space-y-3">
+            <div className="sm:col-span-2 p-4 rounded-xl bg-zinc-950/75 border border-white/[0.08] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-[11px] font-mono text-zinc-300 font-bold uppercase tracking-wider">
+                <span className="text-xs font-medium text-zinc-300">
                   {shutterMode === "speed"
                     ? "ความเร็วชัตเตอร์ (Shutter Speed)"
                     : "มุมชัตเตอร์ (Shutter Angle)"}
-                </label>
+                </span>
                 <div
                   role="group"
                   aria-label="สลับโหมดชัตเตอร์"
-                  className="inline-flex p-0.5 rounded-xl bg-zinc-900 border border-zinc-800"
+                  className="inline-flex p-0.5 rounded-lg bg-surface-2 border border-white/[0.08]"
                 >
                   <button
                     type="button"
+                    aria-pressed={shutterMode === "speed"}
                     onClick={() => handleShutterModeChange("speed")}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors ${
                       shutterMode === "speed"
-                        ? "bg-amber-400 text-black shadow-sm"
-                        : "text-zinc-400 hover:text-white"
+                        ? "bg-amber-400 text-zinc-950 shadow-sm"
+                        : "text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
-                    Shutter Speed
+                    Speed
                   </button>
                   <button
                     type="button"
+                    aria-pressed={shutterMode === "angle"}
                     onClick={() => handleShutterModeChange("angle")}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors ${
                       shutterMode === "angle"
-                        ? "bg-emerald-400 text-black shadow-sm"
-                        : "text-zinc-400 hover:text-white"
+                        ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                        : "text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
-                    Shutter Angle
+                    Angle
                   </button>
                 </div>
               </div>
 
               {shutterMode === "speed" ? (
                 <div className="space-y-2">
-                  <input
+                  <NumericField
+                    label="ค่าความเร็วชัตเตอร์ (รองรับเศษส่วน เช่น 1/48, 1/50)"
+                    accent="amber"
+                    unit="s"
                     type="text"
                     value={shutterSpeedInput}
                     onChange={(e) => setShutterSpeedInput(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
                     placeholder="1/50"
                   />
-                  <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                    <span>รองรับเศษส่วน เช่น 1/48, 1/50, 1/120</span>
-                    <span className="text-zinc-400">
+                  <div className="flex items-center justify-between text-xs font-mono tabular-nums text-zinc-400">
+                    <span>เทียบเท่ามุมชัตเตอร์</span>
+                    <span className="text-zinc-200 font-medium">
                       ≈ {derivedAngleLabel} @{fpsInput || "--"}fps
                     </span>
                   </div>
@@ -494,40 +504,33 @@ export default function ExposureSection({
               ) : (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider mb-1">
-                        มุมชัตเตอร์ (Angle °)
-                      </label>
-                      <input
-                        type="number"
-                        value={shutterAngleInput}
-                        min="1"
-                        max="360"
-                        step="0.1"
-                        onChange={(e) => setShutterAngleInput(e.target.value)}
-                        className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-base font-bold text-white outline-none font-mono"
-                        placeholder="180"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider mb-1">
-                        เฟรมเรต (FPS)
-                      </label>
-                      <input
-                        type="number"
-                        value={fpsInput}
-                        min="1"
-                        step="1"
-                        onChange={(e) => setFpsInput(e.target.value)}
-                        className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-base font-bold text-white outline-none font-mono"
-                        placeholder="25"
-                      />
-                    </div>
+                    <NumericField
+                      label="มุมชัตเตอร์ (Angle)"
+                      accent="emerald"
+                      unit="°"
+                      type="number"
+                      value={shutterAngleInput}
+                      min="1"
+                      max="360"
+                      step="0.1"
+                      onChange={(e) => setShutterAngleInput(e.target.value)}
+                      placeholder="180"
+                    />
+                    <NumericField
+                      label="เฟรมเรต (FPS)"
+                      unit="fps"
+                      type="number"
+                      value={fpsInput}
+                      min="1"
+                      step="1"
+                      onChange={(e) => setFpsInput(e.target.value)}
+                      placeholder="25"
+                    />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                    <span>สูตร: t = Angle / (360 × FPS)</span>
-                    <span className="text-xs font-bold text-emerald-400">
+                  <div className="flex items-center justify-between text-xs font-mono tabular-nums text-zinc-400">
+                    <span>t = Angle / (360 × FPS)</span>
+                    <span className="font-semibold text-emerald-300">
                       = {derivedSpeedLabel}s
                     </span>
                   </div>
@@ -536,51 +539,36 @@ export default function ExposureSection({
             </div>
 
             <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-[11px] font-mono text-zinc-400 font-bold uppercase tracking-wider mb-1.5">
-                  ความไวแสง (ISO)
-                </label>
-                <input
-                  type="number"
-                  value={isoInput}
-                  step="50"
-                  onChange={(e) => setIsoInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-mono text-zinc-400 font-bold uppercase tracking-wider mb-1.5">
-                  อุณหภูมิสี (Kelvin CCT)
-                </label>
-                <input
-                  type="number"
-                  value={cctInput}
-                  step="100"
-                  onChange={(e) => setCctInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-mono text-zinc-400 font-bold uppercase tracking-wider mb-1.5">
-                  ความถูกต้องสี (CRI Ra)
-                </label>
-                <input
-                  type="number"
-                  value={criInput}
-                  max="100"
-                  step="1"
-                  onChange={(e) => setCriInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="ความไวแสง (ISO)"
+                type="number"
+                value={isoInput}
+                step="50"
+                onChange={(e) => setIsoInput(e.target.value)}
+              />
+              <NumericField
+                label="อุณหภูมิสี (CCT)"
+                unit="K"
+                type="number"
+                value={cctInput}
+                step="100"
+                onChange={(e) => setCctInput(e.target.value)}
+              />
+              <NumericField
+                label="ความถูกต้องสี (CRI)"
+                unit="Ra"
+                type="number"
+                value={criInput}
+                max="100"
+                step="1"
+                onChange={(e) => setCriInput(e.target.value)}
+              />
             </div>
           </div>
-        </div>
+        </SectionCard>
 
-        {/* Right column: Live Interactive Exposure Preview Monitor */}
-        <div className="lg:col-span-6">
+        {/* Right column: Sticky Live Interactive Exposure Preview Monitor */}
+        <div className="lg:col-span-6 lg:sticky lg:top-6">
           <ExposurePreviewMonitor
             fStop={
               calcMode === "find-light"
@@ -601,63 +589,79 @@ export default function ExposureSection({
         </div>
       </div>
 
-      {/* Section 2: Photometric Outputs & ND Filter Guide */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+      {/* Section 2: Photometric Outputs */}
+      <SectionCard className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <Sun className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+            <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-100">
               2. ผลลัพธ์ทางฟิสิกส์
             </h2>
           </div>
           <button
             type="button"
             onClick={saveToHistory}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-black bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-zinc-950 bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>บันทึกค่าแสง (Save Log)</span>
+            {justSaved ? (
+              <>
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>บันทึกแล้ว</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>บันทึกค่าแสง (Save Log)</span>
+              </>
+            )}
           </button>
         </div>
 
         {/* Exposure level bar & EV 0-17 scene reference */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-mono">
-            <span className="text-zinc-400">การประเมินระดับแสง</span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-xl bg-zinc-950/90 border border-white/[0.08] space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-zinc-400 font-medium">การประเมินระดับแสง</span>
             <span
-              className={`font-bold uppercase text-[11px] sm:text-xs text-right ${
+              className={`font-semibold font-mono uppercase text-right ${
                 lightStatus === "optimal"
-                  ? "text-emerald-400"
+                  ? "text-emerald-300"
                   : lightStatus === "under"
-                    ? "text-blue-400"
-                    : "text-red-400"
+                    ? "text-sky-300"
+                    : "text-red-300"
               }`}
             >
               {statusText}
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 h-2 rounded-full overflow-hidden bg-zinc-800">
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-3 gap-1 h-2 rounded-full overflow-hidden bg-zinc-800"
+          >
             <div
-              className={`transition-opacity duration-300 bg-blue-500 rounded-l ${
+              className={`transition-opacity duration-200 bg-sky-500 rounded-l ${
                 lightStatus === "under" ? "opacity-100" : "opacity-20"
               }`}
             />
             <div
-              className={`transition-opacity duration-300 bg-emerald-500 ${
+              className={`transition-opacity duration-200 bg-emerald-500 ${
                 lightStatus === "optimal" ? "opacity-100" : "opacity-20"
               }`}
             />
             <div
-              className={`transition-opacity duration-300 bg-red-500 rounded-r ${
+              className={`transition-opacity duration-200 bg-red-500 rounded-r ${
                 lightStatus === "over" ? "opacity-100" : "opacity-20"
               }`}
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono border-t border-zinc-900">
-            <span className="text-zinc-500 shrink-0">เทียบสภาพแสง:</span>
-            <span className="text-zinc-200 text-right truncate">
+          <div className="flex items-center justify-between gap-2 pt-1.5 text-xs border-t border-white/[0.06]">
+            <span className="text-zinc-400 shrink-0">เทียบสภาพแสง:</span>
+            <span className="text-zinc-200 text-right truncate font-medium">
               {sceneExample}
             </span>
           </div>
@@ -665,174 +669,209 @@ export default function ExposureSection({
 
         {/* 4 Output Metric Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-              ระดับแสง (EV / Light Value)
-            </span>
-            <div className="text-xl sm:text-3xl font-black text-amber-400 mt-1 font-mono">
-              {evValue}
-            </div>
-          </div>
+          <MetricTile
+            label="ระดับแสง (EV / Light Value)"
+            value={evValue}
+            valueClassName="text-amber-300"
+          />
 
           {calcMode === "find-light" ? (
-            <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                แสงตกกระทบ (Lux)
-              </span>
-              <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
-                {luxValue}
-              </div>
-            </div>
+            <MetricTile
+              label="แสงตกกระทบ (Lux)"
+              value={luxValue}
+              valueClassName="text-emerald-300"
+            />
           ) : (
-            <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                รูรับแสงคำนวณได้ (F-Stop)
-              </span>
-              <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
-                ƒ/{fStopValue}
-              </div>
-            </div>
+            <MetricTile
+              label="รูรับแสงคำนวณได้ (F-Stop)"
+              value={`ƒ/${fStopValue}`}
+              valueClassName="text-emerald-300"
+            />
           )}
 
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-              แสงตกกระทบ (Foot-Candle)
-            </span>
-            <div className="text-lg sm:text-2xl font-bold text-white mt-1 font-mono">
-              {footCandlesValue}
-            </div>
-          </div>
+          <MetricTile
+            label="แสงตกกระทบ (Foot-Candle)"
+            value={footCandlesValue}
+            valueClassName="text-zinc-100"
+          />
 
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-              แสงสะท้อนวัตถุ (Luminance cd/m²)
-            </span>
-            <div className="text-lg sm:text-2xl font-bold text-teal-300 mt-1 font-mono">
-              {luminanceCdM2Value}
-            </div>
-            {roundedEvInt !== null && (
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                ปัด EV={roundedEvInt} → {luminanceRoundedEvValue}
-              </div>
-            )}
-          </div>
+          <MetricTile
+            label="แสงสะท้อนวัตถุ (cd/m²)"
+            value={luminanceCdM2Value}
+            valueClassName="text-teal-300"
+            subtext={
+              roundedEvInt !== null
+                ? `ปัด EV=${roundedEvInt} → ${luminanceRoundedEvValue}`
+                : undefined
+            }
+          />
         </div>
-      </div>
+      </SectionCard>
 
       {/* Section 3: Saved Shot History Table */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
-        <div className="flex items-center justify-between">
+      <SectionCard className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-              3. ประวัติการบันทึกค่าแสง ({historyLogs.length} รายการ)
+            <Layers className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-100">
+              3. ประวัติการบันทึกค่าแสง{" "}
+              <span className="font-mono tabular-nums text-zinc-400 font-normal">
+                ({historyLogs.length} รายการ)
+              </span>
             </h2>
           </div>
 
           {historyLogs.length > 0 && (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={exportHistoryToCsv}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Export CSV</span>
               </button>
-              <button
-                type="button"
-                onClick={clearAllHistory}
-                className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 font-mono transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>ล้างประวัติ (Clear All)</span>
-              </button>
+
+              {confirmClear ? (
+                <div className="inline-flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-950/60 px-2.5 py-1.5 text-xs">
+                  <span className="text-red-200">ยืนยันล้างทั้งหมด?</span>
+                  <button
+                    type="button"
+                    onClick={clearAllHistory}
+                    className="font-semibold text-red-300 hover:text-red-200"
+                  >
+                    ลบเลย
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="text-zinc-400 hover:text-zinc-200"
+                  >
+                    ยกเลิก
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>ล้างประวัติ</span>
+                </button>
+              )}
             </div>
           )}
         </div>
 
         {historyLogs.length === 0 ? (
-          <div className="py-8 text-center text-zinc-500 text-xs font-mono">
-            ยังไม่มีข้อมูลบันทึกค่าแสง กดปุ่ม &ldquo;บันทึกค่าแสง (Save
-            Log)&rdquo; ด้านบนเพื่อเก็บค่าลงตาราง
+          <div className="py-10 px-4 rounded-xl border border-dashed border-white/[0.1] bg-zinc-950/40 text-center space-y-3">
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-3 border border-white/[0.08] text-zinc-400">
+              <Layers className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-zinc-200">
+                ยังไม่มีประวัติการบันทึกค่าแสง
+              </p>
+              <p className="text-xs text-zinc-400">
+                บันทึกค่าแสงแต่ละช็อตไว้เปรียบเทียบหรือส่งออกเป็น CSV สำหรับทีมกล้องและไฟ
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={saveToHistory}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-zinc-950 bg-amber-400 hover:bg-amber-300 transition-colors"
+            >
+              <Save className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>บันทึกค่าแสงปัจจุบัน</span>
+            </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-800 text-zinc-400">
-                  <th className="pb-2.5">ชื่อรายการ</th>
-                  <th className="pb-2.5">โหมด</th>
-                  <th className="pb-2.5">F-Stop</th>
-                  <th className="pb-2.5">Shutter</th>
-                  <th className="pb-2.5">ISO</th>
-                  <th className="pb-2.5">EV</th>
-                  <th className="pb-2.5">Lux</th>
-                  <th className="pb-2.5">FC</th>
-                  <th className="pb-2.5">Luminance (cd/m²)</th>
+                <tr className="border-b border-white/[0.08] text-zinc-400 font-medium">
+                  <th className="pb-2.5 pr-3">ชื่อรายการ</th>
+                  <th className="pb-2.5 pr-3">โหมด</th>
+                  <th className="pb-2.5 pr-3">F-Stop</th>
+                  <th className="pb-2.5 pr-3">Shutter</th>
+                  <th className="pb-2.5 pr-3">ISO</th>
+                  <th className="pb-2.5 pr-3">EV</th>
+                  <th className="pb-2.5 pr-3">Lux</th>
+                  <th className="pb-2.5 pr-3">FC</th>
+                  <th className="pb-2.5 pr-3">Luminance (cd/m²)</th>
                   <th className="pb-2.5 text-right">จัดการ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800">
+              <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
                 {historyLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-800/40">
-                    <td className="py-2.5 text-zinc-200">
+                  <tr key={log.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-2.5 pr-3 font-sans text-zinc-200">
                       {editingId === log.id ? (
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5">
                           <input
                             type="text"
+                            aria-label="แก้ไขชื่อรายการบันทึกค่าแสง"
+                            autoFocus
                             value={editNameText}
                             onChange={(e) => setEditNameText(e.target.value)}
-                            className="bg-zinc-950 border border-amber-400 rounded px-1.5 py-0.5 text-xs text-white"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") saveRename(log.id);
+                              if (e.key === "Escape") setEditingId(null);
+                            }}
+                            className="bg-zinc-950 border border-amber-400 rounded-md px-2 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400/30"
                           />
                           <button
                             type="button"
                             onClick={() => saveRename(log.id)}
-                            className="text-emerald-400 p-1"
+                            aria-label="บันทึกชื่อใหม่"
+                            className="inline-flex items-center justify-center w-7 h-7 rounded-md text-emerald-300 hover:bg-emerald-500/15 transition-colors"
                           >
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
-                        <span className="font-semibold text-white">
+                        <span className="font-medium text-white">
                           {log.name}
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 text-zinc-400">{log.mode}</td>
-                    <td className="py-2.5 text-amber-300">ƒ/{log.n}</td>
-                    <td className="py-2.5 text-zinc-300">
+                    <td className="py-2.5 pr-3 font-sans text-zinc-400">{log.mode}</td>
+                    <td className="py-2.5 pr-3 text-amber-300">ƒ/{log.n}</td>
+                    <td className="py-2.5 pr-3 text-zinc-200">
                       {log.t}s
                       {log.shutterAngle && (
-                        <span className="text-zinc-500 ml-1">
+                        <span className="text-zinc-400 ml-1">
                           ({log.shutterAngle}°{log.fps ? ` @${log.fps}p` : ""})
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 text-zinc-300">{log.s}</td>
-                    <td className="py-2.5 text-emerald-400 font-bold">
+                    <td className="py-2.5 pr-3 text-zinc-200">{log.s}</td>
+                    <td className="py-2.5 pr-3 text-emerald-300 font-semibold">
                       {log.ev}
                     </td>
-                    <td className="py-2.5 text-zinc-300">{log.lux} lx</td>
-                    <td className="py-2.5 text-zinc-300">{log.fc} fc</td>
-                    <td className="py-2.5 text-teal-300">{log.cd}</td>
+                    <td className="py-2.5 pr-3 text-zinc-200">{log.lux} lx</td>
+                    <td className="py-2.5 pr-3 text-zinc-200">{log.fc} fc</td>
+                    <td className="py-2.5 pr-3 text-teal-300">{log.cd}</td>
                     <td className="py-2.5 text-right">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
                           onClick={() => startRename(log.id, log.name)}
-                          className="text-zinc-500 hover:text-zinc-300"
+                          aria-label={`แก้ไขชื่อรายการ ${log.name}`}
                           title="แก้ไขชื่อรายการ"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteEntry(log.id)}
-                          className="text-zinc-500 hover:text-red-400"
+                          aria-label={`ลบรายการ ${log.name}`}
                           title="ลบรายการ"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-zinc-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -842,7 +881,7 @@ export default function ExposureSection({
             </table>
           </div>
         )}
-      </div>
+      </SectionCard>
     </div>
   );
 

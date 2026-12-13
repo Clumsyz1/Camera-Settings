@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const ibmPlexThai = IBM_Plex_Sans_Thai({
+  variable: "--font-thai",
+  subsets: ["thai"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -36,9 +45,12 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      className={`${geistSans.variable} ${geistMono.variable} dark antialiased`}
+      className={`${geistSans.variable} ${ibmPlexThai.variable} ${geistMono.variable} dark antialiased`}
     >
-      <body className="min-h-screen bg-[#060709] text-zinc-100 selection:bg-amber-500 selection:text-black">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-canvas text-zinc-100 font-sans selection:bg-amber-400 selection:text-black"
+      >
         {children}
       </body>
     </html>

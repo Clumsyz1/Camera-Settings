@@ -46,6 +46,15 @@ const TABS: readonly {
 
 export default function CalculatorWorkspace() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("exposure");
+  const [mountedTabs, setMountedTabs] = useState<Set<WorkspaceTab>>(
+    () => new Set(["exposure"]),
+  );
+  const tabRefs = useRef<Record<WorkspaceTab, HTMLButtonElement | null>>({
+    exposure: null,
+    lighting: null,
+    kelvin: null,
+    power: null,
+  });
 
   const snapshotRef = useRef<ExposureSyncSnapshot>({
     lux: 313.6,
@@ -65,93 +74,154 @@ export default function CalculatorWorkspace() {
 
   const handleSelectTab = (tab: WorkspaceTab) => {
     setSyncedSnapshot({ ...snapshotRef.current });
+    setMountedTabs((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)));
     setActiveTab(tab);
   };
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") nextIndex = (index + 1) % TABS.length;
+    else if (e.key === "ArrowLeft")
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = TABS.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const nextTab = TABS[nextIndex].id;
+      handleSelectTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    }
+  };
+
   return (
-    <section id="calculator-suite" className="py-8 sm:py-14 relative">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-amber-500/[0.05] rounded-full blur-[180px] pointer-events-none" />
+    <section id="calculator-suite" className="py-5 sm:py-8 relative">
+      {/* Zero-blur radial ambient glow (GPU-friendly) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(245,158,11,0.08),transparent)]"
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-amber-400 text-xs font-semibold tracking-wider uppercase mb-4">
-            <Calculator className="w-3.5 h-3.5" />
-            <span>
-              Cinema Exposure &amp; Gaffer Suite • Incident C=
-              {INCIDENT_CONSTANT_C}
-            </span>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        {/* Compact Pro-Tool Studio Header */}
+        <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-4 border-b border-white/[0.08]">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-surface-2 border border-white/[0.08] text-amber-300 text-xs font-mono font-medium">
+              <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cinema Exposure &amp; Gaffer Suite</span>
+              <span className="text-zinc-600" aria-hidden="true">
+                ·
+              </span>
+              <span className="tabular-nums text-zinc-300">
+                Incident C={INCIDENT_CONSTANT_C}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
+              ระบบคำนวณค่าแสง กล้อง และไฟกองถ่าย{" "}
+              <span className="text-amber-300">ครบชุดในหน้าเดียว</span>
+            </h1>
+
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl">
+              Exposure (EV / Lux / FC / Shutter Angle), ระยะไฟ Inverse Square,
+              แปลงเป็น % &amp; วัตต์, สูตร Kelvin / เจล CTO–CTB, เบส HMI
+              และโหลดกำลังไฟ
+            </p>
           </div>
+        </header>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            ระบบคำนวณค่าแสง กล้อง และไฟกองถ่าย{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-amber-400">
-              ครบชุดในหน้าเดียว
-            </span>
-          </h1>
-
-          <p className="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed">
-            Exposure (EV / Lux / FC / Shutter Angle), ระยะไฟ (Inverse Square),
-            แปลงเป็น % &amp; วัตต์, สูตร Kelvin / เจล CTO–CTB, เบส HMI
-            และคำนวณโหลดกำลังไฟ
-          </p>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="flex justify-center">
+        {/* WAI-ARIA Navigation Tabs */}
+        <nav aria-label="หมวดเครื่องคำนวณ">
           <div
             role="tablist"
             aria-label="หมวดเครื่องคำนวณ"
-            className="w-full max-w-4xl p-1.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 grid grid-cols-2 lg:grid-cols-4 gap-1.5"
+            className="w-full p-1 rounded-xl bg-surface-1 border border-white/[0.08] grid grid-cols-2 lg:grid-cols-4 gap-1"
           >
-            {TABS.map((tab) => {
+            {TABS.map((tab, index) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
+                  id={`tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={`panel-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
+                  className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
                     isActive
-                      ? "bg-amber-400 text-black shadow-md"
-                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/70"
+                      ? "bg-amber-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline truncate">{tab.label}</span>
+                  <span className="sm:hidden truncate">{tab.shortLabel}</span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </nav>
 
-        {/* Main Workspace Container (all tabs stay mounted to preserve state) */}
-        <div className="p-4 sm:p-8 lg:p-10 rounded-[2rem] sm:rounded-[2.5rem] bg-zinc-950/80 border border-zinc-800 shadow-2xl">
-          <div className={activeTab === "exposure" ? "block" : "hidden"}>
-            <ExposureSection embedded snapshotRef={snapshotRef} />
+        {/* Main Workspace Container (lazy-mounted on first visit, then preserved) */}
+        <div className="p-4 sm:p-6 lg:p-7 rounded-2xl bg-surface-1/95 border border-white/[0.08] ring-1 ring-inset ring-white/[0.03] shadow-2xl">
+          <div
+            role="tabpanel"
+            id="panel-exposure"
+            aria-labelledby="tab-exposure"
+            hidden={activeTab !== "exposure"}
+          >
+            {mountedTabs.has("exposure") && (
+              <ExposureSection embedded snapshotRef={snapshotRef} />
+            )}
           </div>
 
-          <div className={activeTab === "lighting" ? "block" : "hidden"}>
-            <LightingDistanceTab
-              syncedLux={syncedSnapshot.lux}
-              syncedFC={syncedSnapshot.fc}
-            />
+          <div
+            role="tabpanel"
+            id="panel-lighting"
+            aria-labelledby="tab-lighting"
+            hidden={activeTab !== "lighting"}
+          >
+            {mountedTabs.has("lighting") && (
+              <LightingDistanceTab
+                syncedLux={syncedSnapshot.lux}
+                syncedFC={syncedSnapshot.fc}
+              />
+            )}
           </div>
 
-          <div className={activeTab === "kelvin" ? "block" : "hidden"}>
-            <KelvinColorTab syncedCct={syncedSnapshot.cct} />
+          <div
+            role="tabpanel"
+            id="panel-kelvin"
+            aria-labelledby="tab-kelvin"
+            hidden={activeTab !== "kelvin"}
+          >
+            {mountedTabs.has("kelvin") && (
+              <KelvinColorTab syncedCct={syncedSnapshot.cct} />
+            )}
           </div>
 
-          <div className={activeTab === "power" ? "block" : "hidden"}>
-            <PowerHmiTab
-              syncedFps={syncedSnapshot.fps}
-              syncedShutterSeconds={syncedSnapshot.shutterSeconds}
-            />
+          <div
+            role="tabpanel"
+            id="panel-power"
+            aria-labelledby="tab-power"
+            hidden={activeTab !== "power"}
+          >
+            {mountedTabs.has("power") && (
+              <PowerHmiTab
+                syncedFps={syncedSnapshot.fps}
+                syncedShutterSeconds={syncedSnapshot.shutterSeconds}
+              />
+            )}
           </div>
         </div>
       </div>

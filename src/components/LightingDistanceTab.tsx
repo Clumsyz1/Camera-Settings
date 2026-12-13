@@ -1,5 +1,9 @@
 "use client";
 
+import { MetricTile } from "@/components/ui/MetricTile";
+import { NumericField } from "@/components/ui/NumericField";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { SelectField } from "@/components/ui/SelectField";
 import {
   computeDimmerPercent,
   computeFcToWatts,
@@ -119,44 +123,50 @@ export default function LightingDistanceTab({
   }, [convertLuxInput]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Row 1: Light Distance (Inverse Square Law) & Dimmer % */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Card 1: Inverse Square Law */}
-        <div className="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5 flex flex-col justify-between">
+        <SectionCard className="lg:col-span-6 space-y-5 flex flex-col justify-between">
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <Ruler className="w-4 h-4 text-amber-400" />
-                <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+                <Ruler className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-zinc-100">
                   Inverse Square Law (ระยะไฟ)
                 </h2>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-white/[0.08] text-xs font-mono text-zinc-300">
                 E = (I × d) / T³
               </span>
             </div>
 
             {/* Measure Mode Toggle */}
-            <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+            <div
+              role="group"
+              aria-label="วิธีวัดระยะไฟ"
+              className="p-1 rounded-xl bg-zinc-950 border border-white/[0.08] grid grid-cols-2 gap-1"
+            >
               <button
                 type="button"
+                aria-pressed={distMode === "height"}
                 onClick={() => setDistMode("height")}
-                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
                   distMode === "height"
-                    ? "bg-amber-400 text-black"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-amber-400 text-zinc-950 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                 }`}
               >
                 วัดความสูง (H, Y, d)
               </button>
               <button
                 type="button"
+                aria-pressed={distMode === "angle"}
                 onClick={() => setDistMode("angle")}
-                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
                   distMode === "angle"
-                    ? "bg-emerald-400 text-black"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                 }`}
               >
                 วัดมุมก้ม (θ, d)
@@ -169,185 +179,171 @@ export default function LightingDistanceTab({
                 distMode === "height" ? "sm:grid-cols-2" : "sm:grid-cols-3"
               }`}
             >
-              <div>
-                <label className="block text-[10px] font-mono text-amber-400 font-bold mb-1">
-                  ความแรงโคม I (cd)
-                </label>
-                <input
-                  type="number"
-                  value={distIntensity}
-                  step="100"
-                  onChange={(e) => setDistIntensity(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="ความแรงโคม I"
+                accent="amber"
+                unit="cd"
+                type="number"
+                value={distIntensity}
+                step="100"
+                onChange={(e) => setDistIntensity(e.target.value)}
+              />
 
               {distMode === "height" ? (
                 <>
-                  <div>
-                    <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
-                      ความสูงโคมจากพื้น H (m)
-                    </label>
-                    <input
-                      type="number"
-                      value={distLampHeight}
-                      min="0"
-                      step="0.1"
-                      onChange={(e) => setDistLampHeight(e.target.value)}
-                      className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
-                      ความสูงตัวแบบ Y (m)
-                    </label>
-                    <input
-                      type="number"
-                      value={distTargetHeight}
-                      min="0"
-                      step="0.1"
-                      onChange={(e) => setDistTargetHeight(e.target.value)}
-                      className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                    />
-                  </div>
+                  <NumericField
+                    label="ความสูงโคมจากพื้น H"
+                    unit="m"
+                    type="number"
+                    value={distLampHeight}
+                    min="0"
+                    step="0.1"
+                    onChange={(e) => setDistLampHeight(e.target.value)}
+                  />
+                  <NumericField
+                    label="ความสูงตัวแบบ Y"
+                    unit="m"
+                    type="number"
+                    value={distTargetHeight}
+                    min="0"
+                    step="0.1"
+                    onChange={(e) => setDistTargetHeight(e.target.value)}
+                  />
                 </>
               ) : (
-                <div>
-                  <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
-                    มุมก้มหัวโคม θ (°)
-                  </label>
-                  <input
-                    type="number"
-                    value={distAngle}
-                    min="0"
-                    max="89"
-                    step="0.5"
-                    onChange={(e) => setDistAngle(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                  />
-                </div>
+                <NumericField
+                  label="มุมก้มหัวโคม θ"
+                  accent="emerald"
+                  unit="°"
+                  type="number"
+                  value={distAngle}
+                  min="0"
+                  max="89"
+                  step="0.5"
+                  onChange={(e) => setDistAngle(e.target.value)}
+                />
               )}
 
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold mb-1">
-                  ระยะห่างบนพื้น d (m)
-                </label>
-                <input
-                  type="number"
-                  value={distHorizontal}
-                  min="0.1"
-                  step="0.5"
-                  onChange={(e) => setDistHorizontal(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="ระยะห่างบนพื้น d"
+                unit="m"
+                type="number"
+                value={distHorizontal}
+                min="0.1"
+                step="0.5"
+                onChange={(e) => setDistHorizontal(e.target.value)}
+              />
             </div>
 
-            <p className="text-[11px] font-mono text-zinc-500">
+            <p className="text-xs font-mono text-zinc-400 leading-relaxed">
               {distMode === "height"
-                ? "สูตร: Z = H − Y, T = √(d² + Z²), E = (I × d) / T³"
-                : "สูตร: T = d / cos θ, Z = d × tan θ, E = (I × d) / T³"}
+                ? "Z = H − Y, T = √(d² + Z²), E = (I × d) / T³"
+                : "T = d / cos θ, Z = d × tan θ, E = (I × d) / T³"}
             </p>
           </div>
 
           {/* Outputs */}
           <div className="grid grid-cols-3 gap-2.5 pt-2">
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-amber-500/30 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Illuminance (E)
-              </span>
-              <div className="text-lg sm:text-2xl font-black text-amber-400 mt-1 font-mono">
-                {distanceResult.valid
-                  ? `${Math.round(distanceResult.illuminanceLux).toLocaleString()}`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                Lux
-              </div>
-            </div>
+            <MetricTile
+              align="center"
+              label="Illuminance (E)"
+              value={
+                distanceResult.valid
+                  ? Math.round(distanceResult.illuminanceLux).toLocaleString()
+                  : "--"
+              }
+              valueClassName="text-amber-300"
+              subtext="Lux"
+              className="border-amber-500/30"
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Throw (T)
-              </span>
-              <div className="text-lg sm:text-2xl font-black text-white mt-1 font-mono">
-                {distanceResult.valid
+            <MetricTile
+              align="center"
+              label="Throw (T)"
+              value={
+                distanceResult.valid
                   ? `${distanceResult.throwMeters.toFixed(2)} m`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                {distanceResult.valid
+                  : "--"
+              }
+              subtext={
+                distanceResult.valid
                   ? `Z = ${distanceResult.heightDiffZ.toFixed(2)} m`
-                  : "--"}
-              </div>
-            </div>
+                  : "--"
+              }
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Angle / cos θ
-              </span>
-              <div className="text-lg sm:text-2xl font-black text-teal-300 mt-1 font-mono">
-                {distanceResult.valid
+            <MetricTile
+              align="center"
+              label="Angle / cos θ"
+              value={
+                distanceResult.valid
                   ? `${distanceResult.angleDegrees.toFixed(1)}°`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                {distanceResult.valid
+                  : "--"
+              }
+              valueClassName="text-teal-300"
+              subtext={
+                distanceResult.valid
                   ? `cos = ${distanceResult.cosAngle.toFixed(3)}`
-                  : "--"}
-              </div>
-            </div>
+                  : "--"
+              }
+            />
           </div>
-        </div>
+        </SectionCard>
 
         {/* Card 2: Lux to Dimmer % */}
-        <div className="lg:col-span-6 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5 flex flex-col justify-between">
+        <SectionCard className="lg:col-span-6 space-y-5 flex flex-col justify-between">
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-emerald-400" />
-                <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-                  Lux แปลงเป็น % (Dimmer & Ratio)
+                <Percent className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-zinc-100">
+                  Lux แปลงเป็น % (Dimmer &amp; Ratio)
                 </h2>
               </div>
               {hasSyncedExposure && dimmerMode === "find-percent" && (
                 <button
                   type="button"
                   onClick={() => setDimmerInput(syncedLux.toFixed(1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
                 >
-                  <ArrowDownToLine className="w-3 h-3" />
+                  <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>ดึงค่าจาก Exposure</span>
                 </button>
               )}
             </div>
 
             {/* Mode Toggle */}
-            <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+            <div
+              role="group"
+              aria-label="โหมดคำนวณ Dimmer"
+              className="p-1 rounded-xl bg-zinc-950 border border-white/[0.08] grid grid-cols-2 gap-1"
+            >
               <button
                 type="button"
+                aria-pressed={dimmerMode === "find-percent"}
                 onClick={() => {
                   setDimmerMode("find-percent");
                   setDimmerInput("640");
                 }}
-                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
                   dimmerMode === "find-percent"
-                    ? "bg-emerald-400 text-black"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                 }`}
               >
                 Lux → % Dimmer
               </button>
               <button
                 type="button"
+                aria-pressed={dimmerMode === "find-illuminance"}
                 onClick={() => {
                   setDimmerMode("find-illuminance");
                   setDimmerInput("50");
                 }}
-                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
                   dimmerMode === "find-illuminance"
-                    ? "bg-amber-400 text-black"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-amber-400 text-zinc-950 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                 }`}
               >
                 % Dimmer → Lux
@@ -356,37 +352,35 @@ export default function LightingDistanceTab({
 
             {/* Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  แสงสูงสุดของโคมที่ 100% (LUX)
-                </label>
-                <input
-                  type="number"
-                  value={dimmerMax}
-                  step="10"
-                  onChange={(e) => setDimmerMax(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-mono text-emerald-400 font-bold uppercase mb-1">
-                  {dimmerMode === "find-percent"
-                    ? "แสงเป้าหมาย (LUX)"
-                    : "ระดับ Dimmer (Linear %)"}
-                </label>
-                <input
-                  type="number"
-                  value={dimmerInput}
-                  step={dimmerMode === "find-percent" ? "10" : "5"}
-                  onChange={(e) => setDimmerInput(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="แสงสูงสุดของโคมที่ 100%"
+                unit="lx"
+                type="number"
+                value={dimmerMax}
+                step="10"
+                onChange={(e) => setDimmerMax(e.target.value)}
+              />
+              <NumericField
+                label={
+                  dimmerMode === "find-percent"
+                    ? "แสงเป้าหมาย"
+                    : "ระดับ Dimmer (Linear)"
+                }
+                accent="emerald"
+                unit={dimmerMode === "find-percent" ? "lx" : "%"}
+                type="number"
+                value={dimmerInput}
+                step={dimmerMode === "find-percent" ? "10" : "5"}
+                onChange={(e) => setDimmerInput(e.target.value)}
+              />
             </div>
 
             {dimmerResult.valid && dimmerResult.isOverMax && (
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-mono text-red-300">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <div
+                role="alert"
+                className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
                 <span>
                   แสงเป้าหมายสูงกว่ากำลังสูงสุด 100% ของโคม —
                   ต้องขยับไฟเข้าใกล้ขึ้นหรือเพิ่มขนาดวัตต์
@@ -397,63 +391,57 @@ export default function LightingDistanceTab({
 
           {/* Outputs */}
           <div className="grid grid-cols-3 gap-2.5 pt-2">
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Linear %
-              </span>
-              <div
-                className={`text-lg sm:text-2xl font-black mt-1 font-mono ${
-                  dimmerResult.isOverMax ? "text-red-400" : "text-emerald-400"
-                }`}
-              >
-                {dimmerResult.valid
+            <MetricTile
+              align="center"
+              label="Linear %"
+              value={
+                dimmerResult.valid
                   ? `${dimmerResult.linearPercent.toFixed(1)}%`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                {dimmerResult.valid
+                  : "--"
+              }
+              valueClassName={
+                dimmerResult.isOverMax ? "text-red-300" : "text-emerald-300"
+              }
+              subtext={
+                dimmerResult.valid
                   ? `${dimmerResult.targetLux.toFixed(0)} lx`
-                  : "--"}
-              </div>
-            </div>
+                  : "--"
+              }
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Square-Law %
-              </span>
-              <div className="text-lg sm:text-2xl font-black text-amber-400 mt-1 font-mono">
-                {dimmerResult.valid
+            <MetricTile
+              align="center"
+              label="Square-Law %"
+              value={
+                dimmerResult.valid
                   ? `${dimmerResult.squareLawPercent.toFixed(1)}%`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                บอร์ดไฟ / สายตา
-              </div>
-            </div>
+                  : "--"
+              }
+              valueClassName="text-amber-300"
+              subtext="บอร์ดไฟ / สายตา"
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                Stops / Ratio
-              </span>
-              <div className="text-lg sm:text-2xl font-black text-teal-300 mt-1 font-mono">
-                {dimmerResult.valid
+            <MetricTile
+              align="center"
+              label="Stops / Ratio"
+              value={
+                dimmerResult.valid
                   ? `${dimmerResult.stopsDelta >= 0 ? "+" : ""}${dimmerResult.stopsDelta.toFixed(2)}`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
-                Ratio {dimmerResult.ratioLabel}
-              </div>
-            </div>
+                  : "--"
+              }
+              valueClassName="text-teal-300"
+              subtext={`Ratio ${dimmerResult.ratioLabel}`}
+            />
           </div>
-        </div>
+        </SectionCard>
       </div>
 
       {/* Row 2: Lux to Fixture Watts */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+      <SectionCard className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+            <Zap className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-100">
               Lux เป็นวัตต์ (Lux → Fixture Watts)
             </h2>
           </div>
@@ -461,9 +449,9 @@ export default function LightingDistanceTab({
             <button
               type="button"
               onClick={() => setFcIlluminance(syncedLux.toFixed(1))}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400/25 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400/25 transition-colors"
             >
-              <ArrowDownToLine className="w-3 h-3" />
+              <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
               <span>ดึงค่าจาก Exposure</span>
             </button>
           )}
@@ -473,208 +461,182 @@ export default function LightingDistanceTab({
           {/* Left Inputs */}
           <div className="lg:col-span-7 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[10px] font-mono text-amber-400 font-bold uppercase mb-1">
-                  แสงเป้าหมาย (LUX)
-                </label>
-                <input
-                  type="number"
-                  value={fcIlluminance}
-                  step="10"
-                  onChange={(e) => setFcIlluminance(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  ระยะโคม (m)
-                </label>
-                <input
-                  type="number"
-                  value={fcDistance}
-                  step="0.5"
-                  onChange={(e) => setFcDistance(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  มุมลำแสง Beam Angle (°)
-                </label>
-                <input
-                  type="number"
-                  value={fcBeamAngle}
-                  min="5"
-                  max="170"
-                  step="5"
-                  onChange={(e) => setFcBeamAngle(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="แสงเป้าหมาย"
+                accent="amber"
+                unit="lx"
+                type="number"
+                value={fcIlluminance}
+                step="10"
+                onChange={(e) => setFcIlluminance(e.target.value)}
+              />
+              <NumericField
+                label="ระยะโคม"
+                unit="m"
+                type="number"
+                value={fcDistance}
+                step="0.5"
+                onChange={(e) => setFcDistance(e.target.value)}
+              />
+              <NumericField
+                label="มุมลำแสง Beam Angle"
+                unit="°"
+                type="number"
+                value={fcBeamAngle}
+                min="5"
+                max="170"
+                step="5"
+                onChange={(e) => setFcBeamAngle(e.target.value)}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  ประเภทโคมไฟ
-                </label>
-                <select
-                  value={lampType}
-                  onChange={(e) =>
-                    handleLampTypeChange(e.target.value as LampTypeId)
-                  }
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none font-mono"
-                >
-                  {LAMP_TYPE_SPECS.map((spec) => (
-                    <option key={spec.id} value={spec.id}>
-                      {spec.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SelectField
+                label="ประเภทโคมไฟ"
+                value={lampType}
+                onChange={(e) =>
+                  handleLampTypeChange(e.target.value as LampTypeId)
+                }
+              >
+                {LAMP_TYPE_SPECS.map((spec) => (
+                  <option key={spec.id} value={spec.id}>
+                    {spec.label}
+                  </option>
+                ))}
+              </SelectField>
 
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  ประสิทธิภาพหลอด (lm/W)
-                </label>
-                <input
-                  type="number"
-                  value={efficacyInput}
-                  step="5"
-                  onChange={(e) => {
-                    setLampType("custom");
-                    setEfficacyInput(e.target.value);
-                  }}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="ประสิทธิภาพหลอด"
+                unit="lm/W"
+                type="number"
+                value={efficacyInput}
+                step="5"
+                onChange={(e) => {
+                  setLampType("custom");
+                  setEfficacyInput(e.target.value);
+                }}
+              />
 
-              <div>
-                <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                  Optical Efficiency (%)
-                </label>
-                <input
-                  type="number"
-                  value={opticalEffPercent}
-                  min="5"
-                  max="100"
-                  step="5"
-                  onChange={(e) => {
-                    setLampType("custom");
-                    setOpticalEffPercent(e.target.value);
-                  }}
-                  className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-                />
-              </div>
+              <NumericField
+                label="Optical Efficiency"
+                unit="%"
+                type="number"
+                value={opticalEffPercent}
+                min="5"
+                max="100"
+                step="5"
+                onChange={(e) => {
+                  setLampType("custom");
+                  setOpticalEffPercent(e.target.value);
+                }}
+              />
             </div>
 
-            <p className="text-[11px] font-mono text-zinc-500">
-              สูตร Solid Angle: I = E·d², Ω = 2π(1 − cos(θ/2)), Φ = I·Ω, Watts =
-              Φ / (lm/W × Optical Eff.)
+            <p className="text-xs font-mono text-zinc-400 leading-relaxed">
+              Solid Angle: I = E·d², Ω = 2π(1 − cos(θ/2)), Φ = I·Ω, Watts = Φ /
+              (lm/W × Optical Eff.)
             </p>
           </div>
 
           {/* Right Outputs */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div className="col-span-2 p-4 rounded-2xl bg-zinc-950 border border-amber-500/30 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-                กำลังไฟที่ต้องใช้โดยประมาณ (Estimated Watts)
-              </span>
-              <div className="text-3xl font-black text-amber-400 mt-1 font-mono">
-                {fcWattsResult.valid
+            <MetricTile
+              align="center"
+              className="col-span-2 border-amber-500/30"
+              label="กำลังไฟที่ต้องใช้โดยประมาณ (Estimated Watts)"
+              value={
+                fcWattsResult.valid
                   ? `${Math.ceil(fcWattsResult.wattsRequired).toLocaleString()} W`
-                  : "--"}
-              </div>
-              <div className="text-xs font-mono text-emerald-400 mt-1">
-                ขนาดโคมมาตรฐานแนะนำ: {fcWattsResult.recommendedTierLabel}
-              </div>
-            </div>
+                  : "--"
+              }
+              valueClassName="text-amber-300 text-2xl sm:text-3xl"
+              subtext={
+                <span className="text-emerald-300 font-sans">
+                  ขนาดโคมมาตรฐานแนะนำ: {fcWattsResult.recommendedTierLabel}
+                </span>
+              }
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                ฟลักซ์แสง (Lumens)
-              </span>
-              <div className="text-base sm:text-lg font-bold text-white mt-1 font-mono">
-                {fcWattsResult.valid
+            <MetricTile
+              align="center"
+              label="ฟลักซ์แสง (Lumens)"
+              value={
+                fcWattsResult.valid
                   ? `${Math.round(fcWattsResult.lumensRequired).toLocaleString()} lm`
-                  : "--"}
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500">
-                {fcWattsResult.valid
+                  : "--"
+              }
+              valueClassName="text-white text-base sm:text-lg"
+              subtext={
+                fcWattsResult.valid
                   ? `${Math.round(fcWattsResult.candelaRequired).toLocaleString()} cd`
-                  : "--"}
-              </div>
-            </div>
+                  : "--"
+              }
+            />
 
-            <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                ความกว้างวงแสง (Beam Ø)
-              </span>
-              <div className="text-base sm:text-lg font-bold text-teal-300 mt-1 font-mono">
-                {fcWattsResult.valid
+            <MetricTile
+              align="center"
+              label="ความกว้างวงแสง (Beam Ø)"
+              value={
+                fcWattsResult.valid
                   ? `${fcWattsResult.beamDiameterMeters.toFixed(2)} m`
-                  : "--"}
-              </div>
-            </div>
+                  : "--"
+              }
+              valueClassName="text-teal-300 text-base sm:text-lg"
+            />
           </div>
         </div>
-      </div>
+      </SectionCard>
 
       {/* Row 3: Standalone Lux -> Foot-Candle Converter */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+      <SectionCard className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <ArrowRightLeft className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+            <ArrowRightLeft className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-zinc-100">
               แปลงค่า Lux → Foot-Candle (FC)
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {hasSyncedExposure && (
               <button
                 type="button"
                 onClick={() => setConvertLuxInput(syncedLux.toFixed(1))}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
               >
-                <ArrowDownToLine className="w-3 h-3" />
+                <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>ดึงค่าจาก Exposure</span>
               </button>
             )}
-            <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+            <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-white/[0.08] text-xs font-mono text-zinc-300">
               FC = Lux × 0.0929
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          <div className="sm:col-span-6">
-            <label className="block text-[10px] font-mono text-emerald-400 font-bold uppercase mb-1">
-              ค่าความสว่าง (Lux)
-            </label>
-            <input
-              type="number"
-              value={convertLuxInput}
-              min="0"
-              step="10"
-              onChange={(e) => setConvertLuxInput(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-4 py-3 text-base font-bold text-white outline-none font-mono"
-            />
-          </div>
+          <NumericField
+            wrapperClassName="sm:col-span-6"
+            label="ค่าความสว่าง (Lux)"
+            accent="emerald"
+            unit="lx"
+            type="number"
+            value={convertLuxInput}
+            min="0"
+            step="10"
+            onChange={(e) => setConvertLuxInput(e.target.value)}
+          />
 
-          <div className="sm:col-span-6 p-4 rounded-2xl bg-zinc-950 border border-emerald-500/30 text-center">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
-              Foot-Candle (FC)
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 font-mono">
-              {Number.isFinite(convertedFc)
-                ? `${convertedFc.toFixed(2)} fc`
-                : "--"}
-            </div>
-          </div>
+          <MetricTile
+            align="center"
+            className="sm:col-span-6 border-emerald-500/30"
+            label="Foot-Candle (FC)"
+            value={
+              Number.isFinite(convertedFc) ? `${convertedFc.toFixed(2)} fc` : "--"
+            }
+            valueClassName="text-emerald-300 text-2xl sm:text-3xl"
+          />
         </div>
-      </div>
+      </SectionCard>
     </div>
   );
 }

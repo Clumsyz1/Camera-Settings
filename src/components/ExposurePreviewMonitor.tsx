@@ -105,9 +105,24 @@ export default function ExposurePreviewMonitor({
           };
 
   return (
-    <div className="p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
+    <div className="p-4 sm:p-6 rounded-2xl bg-surface-2/90 border border-white/[0.08] ring-1 ring-inset ring-white/[0.03] space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="w-2 h-2 rounded-full bg-amber-400"
+          />
+          <h2 className="text-sm font-semibold text-zinc-100">
+            Live Viewfinder Preview
+          </h2>
+        </div>
+        <span className="text-xs font-mono tabular-nums text-zinc-400">
+          Baseline {BASELINE_SCENE_LUX} lx
+        </span>
+      </div>
+
       {/* Top Cinema Viewfinder (16:9) */}
-      <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 select-none">
+      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-zinc-950 border border-white/[0.1] select-none">
         {/* Scene SVG affected by live Exposure, Kelvin, F-Stop DoF, CRI, LUT */}
         <div
           className="w-full h-full transition-[filter] duration-150"
@@ -442,13 +457,16 @@ export default function ExposurePreviewMonitor({
 
           {/* Top HUD Row */}
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-sm text-[11px] font-mono font-bold text-white tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm text-[11px] font-mono font-bold text-white tracking-wider">
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-red-500 animate-pulse motion-reduce:animate-none"
+              />
               <span>REC</span>
             </div>
 
             <div
-              className={`px-2.5 py-1 rounded-md backdrop-blur-sm border text-[11px] font-mono font-bold tracking-wider ${exposureBadge.className}`}
+              className={`px-2.5 py-1 rounded-md backdrop-blur-sm border text-[11px] font-mono tabular-nums font-bold tracking-wider ${exposureBadge.className}`}
             >
               {exposureBadge.text}
             </div>
@@ -456,7 +474,7 @@ export default function ExposurePreviewMonitor({
 
           {/* Bottom HUD Row */}
           <div className="flex items-center justify-between gap-2">
-            <div className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm text-[10px] sm:text-[11px] font-mono font-bold text-zinc-100 tracking-wide truncate">
+            <div className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm text-[11px] font-mono tabular-nums font-semibold text-zinc-100 tracking-wide truncate">
               ISO {Number.isFinite(iso) ? iso : "--"} · {shutterLabel} · ƒ/
               {Number.isFinite(fStop) ? fStop : "--"} · {Math.round(safeKelvin)}
               K
@@ -464,17 +482,42 @@ export default function ExposurePreviewMonitor({
 
             <button
               type="button"
-              onClick={() => setLutPreview(!lutPreview)}
-              className={`pointer-events-auto px-2.5 py-1 rounded-md backdrop-blur-sm text-[10px] sm:text-[11px] font-mono font-bold tracking-wider transition-colors border ${
+              aria-pressed={lutPreview}
+              onClick={() => setLutPreview((v) => !v)}
+              className={`pointer-events-auto px-2.5 py-1 rounded-md backdrop-blur-sm text-[11px] font-mono font-bold tracking-wider transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 lutPreview
-                  ? "bg-black/75 text-amber-300 border-amber-400/40 hover:bg-black/90"
-                  : "bg-zinc-900/80 text-zinc-300 border-zinc-600 hover:text-white"
+                  ? "bg-black/80 text-amber-300 border-amber-400/40 hover:bg-black/95"
+                  : "bg-zinc-900/85 text-zinc-200 border-zinc-600 hover:text-white"
               }`}
               title="สลับระหว่าง LUT Preview (Rec.709) กับ Flat Log"
             >
               {lutPreview ? "LUT PREVIEW" : "LOG FLAT"}
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Live Optical Telemetry Strip */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="px-3 py-2 rounded-xl bg-zinc-950/90 border border-white/[0.08]">
+          <span className="text-xs text-zinc-400 block">DoF Blur</span>
+          <span className="text-sm font-semibold font-mono tabular-nums text-zinc-100">
+            {backgroundBlurPx > 0.15
+              ? `${backgroundBlurPx.toFixed(1)} px`
+              : "Sharp"}
+          </span>
+        </div>
+        <div className="px-3 py-2 rounded-xl bg-zinc-950/90 border border-white/[0.08]">
+          <span className="text-xs text-zinc-400 block">ISO Grain</span>
+          <span className="text-sm font-semibold font-mono tabular-nums text-zinc-100">
+            {grainOpacity > 0 ? `${Math.round(grainOpacity * 100)}%` : "Clean"}
+          </span>
+        </div>
+        <div className="px-3 py-2 rounded-xl bg-zinc-950/90 border border-white/[0.08]">
+          <span className="text-xs text-zinc-400 block">Color Profile</span>
+          <span className="text-sm font-semibold font-mono text-zinc-100">
+            {lutPreview ? "Rec.709" : "Flat Log"}
+          </span>
         </div>
       </div>
     </div>

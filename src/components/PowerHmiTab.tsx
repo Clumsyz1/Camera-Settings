@@ -10,6 +10,10 @@ import {
   ArrowDownToLine,
   Radio,
 } from "lucide-react";
+import { MetricTile } from "@/components/ui/MetricTile";
+import { NumericField } from "@/components/ui/NumericField";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { SelectField } from "@/components/ui/SelectField";
 import { parseFraction, formatShutterSpeed } from "@/lib/photometry";
 import {
   FIXTURE_PRESETS,
@@ -45,9 +49,9 @@ export default function PowerHmiTab({
         parseFloat(flickerFps),
         parseFraction(flickerShutter),
         lineFreq,
-        ballast
+        ballast,
       ),
-    [flickerFps, flickerShutter, lineFreq, ballast]
+    [flickerFps, flickerShutter, lineFreq, ballast],
   );
 
   // --- 2. Electrical Power & Breaker Load Sheet ---
@@ -78,11 +82,11 @@ export default function PowerHmiTab({
         : preset.powerFactorElectronic;
     setLoadItems((prev) => {
       const existing = prev.find(
-        (item) => item.name === preset.name && item.watts === preset.watts
+        (item) => item.name === preset.name && item.watts === preset.watts,
       );
       if (existing) {
         return prev.map((item) =>
-          item.id === existing.id ? { ...item, qty: item.qty + 1 } : item
+          item.id === existing.id ? { ...item, qty: item.qty + 1 } : item,
         );
       }
       return [
@@ -124,9 +128,9 @@ export default function PowerHmiTab({
     setLoadItems((prev) =>
       prev
         .map((item) =>
-          item.id === id ? { ...item, qty: item.qty + delta } : item
+          item.id === id ? { ...item, qty: item.qty + delta } : item,
         )
-        .filter((item) => item.qty > 0)
+        .filter((item) => item.qty > 0),
     );
   };
 
@@ -137,38 +141,38 @@ export default function PowerHmiTab({
   const loadSummary = useMemo(
     () =>
       computeElectricalLoad(loadItems, phase, parseFloat(voltage), breakerAmps),
-    [loadItems, phase, voltage, breakerAmps]
+    [loadItems, phase, voltage, breakerAmps],
   );
 
   const hmiPresets = useMemo(
     () => FIXTURE_PRESETS.filter((p) => p.category === "hmi"),
-    []
+    [],
   );
   const otherPresets = useMemo(
     () => FIXTURE_PRESETS.filter((p) => p.category !== "hmi"),
-    []
+    [],
   );
 
   const parsedVoltage = parseFloat(voltage) || 220;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Row 1: Power Load Calculator & Breaker Sizing */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: System Setup & Fixture List */}
-        <div className="lg:col-span-7 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+        <SectionCard className="lg:col-span-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" />
-              <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-                ค่ากำลังไฟ & คำนวณโหลดเบรกเกอร์ (Electrical Load)
+              <Zap className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-zinc-100">
+                ค่ากำลังไฟ &amp; คำนวณโหลดเบรกเกอร์ (Electrical Load)
               </h2>
             </div>
             {loadItems.length > 0 && (
               <button
                 type="button"
                 onClick={() => setLoadItems([])}
-                className="text-xs font-mono text-red-400 hover:text-red-300"
+                className="text-xs text-zinc-400 hover:text-red-300 px-2 py-1 rounded-md hover:bg-red-500/10 transition-colors"
               >
                 ล้างรายการ
               </button>
@@ -176,77 +180,74 @@ export default function PowerHmiTab({
           </div>
 
           {/* Power Phase & Voltage & Breaker */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-zinc-300">
                 ระบบไฟฟ้า (Phase)
-              </label>
-              <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+              </span>
+              <div
+                role="group"
+                aria-label="เลือกระบบไฟฟ้า"
+                className="p-1 rounded-lg bg-zinc-950 border border-white/[0.1] grid grid-cols-2 gap-1"
+              >
                 <button
                   type="button"
+                  aria-pressed={phase === "1p"}
                   onClick={() => {
                     setPhase("1p");
                     setVoltage("220");
                   }}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-2 rounded-md text-xs font-semibold transition-colors ${
                     phase === "1p"
-                      ? "bg-amber-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-amber-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
-                  1 เฟส (220V)
+                  1 เฟส
                 </button>
                 <button
                   type="button"
+                  aria-pressed={phase === "3p"}
                   onClick={() => {
                     setPhase("3p");
                     setVoltage("380");
                   }}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-2 rounded-md text-xs font-semibold transition-colors ${
                     phase === "3p"
-                      ? "bg-emerald-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
-                  3 เฟส (380V)
+                  3 เฟส
                 </button>
               </div>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                แรงดันไฟฟ้า (Voltage V)
-              </label>
-              <input
-                type="number"
-                value={voltage}
-                step="10"
-                onChange={(e) => setVoltage(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none font-mono"
-              />
-            </div>
+            <NumericField
+              label="แรงดันไฟฟ้า (Voltage)"
+              unit="V"
+              type="number"
+              value={voltage}
+              step="10"
+              onChange={(e) => setVoltage(e.target.value)}
+            />
 
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                ขนาดเบรกเกอร์ (Amps)
-              </label>
-              <select
-                value={breakerAmps}
-                onChange={(e) => setBreakerAmps(Number(e.target.value))}
-                className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-amber-400 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none font-mono"
-              >
-                {BREAKER_OPTIONS.map((amp) => (
-                  <option key={amp} value={amp}>
-                    {amp}A (ปลอดภัย ≤ {(amp * 0.8).toFixed(1)}A)
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              label="ขนาดเบรกเกอร์ (Amps)"
+              value={breakerAmps}
+              onChange={(e) => setBreakerAmps(Number(e.target.value))}
+            >
+              {BREAKER_OPTIONS.map((amp) => (
+                <option key={amp} value={amp}>
+                  {amp}A (ปลอดภัย ≤ {(amp * 0.8).toFixed(1)}A)
+                </option>
+              ))}
+            </SelectField>
           </div>
 
           {/* Quick Add LED & Tungsten */}
           <div>
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block mb-2">
+            <span className="text-xs text-zinc-400 block mb-2">
               เพิ่มโคม LED / Tungsten ด่วน (หรือกดเพิ่ม HMI จากตารางด้านล่าง):
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -255,9 +256,9 @@ export default function PowerHmiTab({
                   key={preset.id}
                   type="button"
                   onClick={() => addPresetFixture(preset)}
-                  className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-lg bg-zinc-950 hover:bg-white/[0.06] text-zinc-200 border border-white/[0.08] hover:border-white/[0.2] transition-colors"
                 >
-                  <Plus className="w-3 h-3 text-emerald-400" />
+                  <Plus className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                   <span>{preset.name}</span>
                 </button>
               ))}
@@ -268,35 +269,41 @@ export default function PowerHmiTab({
           <div className="grid grid-cols-12 gap-2 pt-1">
             <input
               type="text"
+              aria-label="ชื่อโคมไฟกำหนดเอง"
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addCustomFixture();
+              }}
               placeholder="ชื่อโคม (เช่น Aputure 300x)"
-              className="col-span-5 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
+              className="col-span-5 bg-zinc-950 border border-white/[0.1] focus:border-amber-400/80 focus:outline-none focus:ring-2 focus:ring-amber-400/20 rounded-lg px-3 py-2 text-xs text-white placeholder:text-zinc-500 transition-colors"
             />
             <input
               type="number"
+              aria-label="กำลังวัตต์ของโคมกำหนดเอง"
               value={customWatts}
               onChange={(e) => setCustomWatts(e.target.value)}
               placeholder="Watts"
-              className="col-span-3 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
+              className="col-span-3 bg-zinc-950 border border-white/[0.1] focus:border-amber-400/80 focus:outline-none focus:ring-2 focus:ring-amber-400/20 rounded-lg px-3 py-2 text-xs text-white font-mono tabular-nums placeholder:text-zinc-500 transition-colors"
             />
             <input
               type="number"
+              aria-label="Power Factor (0.5 ถึง 1.0)"
               value={customPf}
               step="0.05"
               min="0.5"
               max="1"
               onChange={(e) => setCustomPf(e.target.value)}
               placeholder="PF"
-              className="col-span-2 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-2.5 py-2 text-xs text-white outline-none font-mono"
+              className="col-span-2 bg-zinc-950 border border-white/[0.1] focus:border-amber-400/80 focus:outline-none focus:ring-2 focus:ring-amber-400/20 rounded-lg px-2.5 py-2 text-xs text-white font-mono tabular-nums placeholder:text-zinc-500 transition-colors"
               title="Power Factor (0.5 - 1.0)"
             />
             <button
               type="button"
               onClick={addCustomFixture}
-              className="col-span-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs flex items-center justify-center gap-1"
+              className="col-span-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-xs inline-flex items-center justify-center gap-1 transition-colors"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>เพิ่ม</span>
             </button>
           </div>
@@ -304,98 +311,111 @@ export default function PowerHmiTab({
           {/* Active Load List */}
           <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
             {loadItems.length === 0 ? (
-              <div className="py-6 text-center text-xs font-mono text-zinc-500 border border-dashed border-zinc-800 rounded-2xl">
+              <div className="py-8 px-4 text-center text-xs text-zinc-400 border border-dashed border-white/[0.1] bg-zinc-950/40 rounded-xl">
                 ยังไม่มีโคมไฟในรายการ กดปุ่ม + ด้านบนหรือจากตารางเบส HMI ด้านล่าง
               </div>
             ) : (
               loadItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono"
+                  className="flex items-center justify-between gap-2 p-3 rounded-xl bg-zinc-950/90 border border-white/[0.08] text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="font-bold text-white truncate">
+                    <div className="font-semibold text-white truncate">
                       {item.name}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
-                      {item.watts.toLocaleString()}W • PF {item.powerFactor}
+                    <div className="text-xs font-mono tabular-nums text-zinc-400">
+                      {item.watts.toLocaleString()}W · PF {item.powerFactor}
                       {item.strikeMultiplier > 1
-                        ? ` • Strike ×${item.strikeMultiplier}`
+                        ? ` · Strike ×${item.strikeMultiplier}`
                         : ""}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 font-mono tabular-nums">
                     <button
                       type="button"
+                      aria-label={`ลดจำนวน ${item.name}`}
                       onClick={() => updateItemQty(item.id, -1)}
-                      className="w-6 h-6 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-surface-2 border border-white/[0.1] text-zinc-200 hover:text-white hover:bg-surface-3 transition-colors"
                     >
                       −
                     </button>
-                    <span className="w-5 text-center font-bold text-white">
+                    <span className="w-6 text-center font-semibold text-white">
                       {item.qty}
                     </span>
                     <button
                       type="button"
+                      aria-label={`เพิ่มจำนวน ${item.name}`}
                       onClick={() => updateItemQty(item.id, 1)}
-                      className="w-6 h-6 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white"
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-surface-2 border border-white/[0.1] text-zinc-200 hover:text-white hover:bg-surface-3 transition-colors"
                     >
                       +
                     </button>
-                    <span className="w-16 text-right font-bold text-amber-300">
+                    <span className="w-16 text-right font-semibold text-amber-300">
                       {(item.watts * item.qty).toLocaleString()}W
                     </span>
                     <button
                       type="button"
+                      aria-label={`ลบ ${item.name}`}
                       onClick={() => removeItem(item.id)}
-                      className="text-zinc-500 hover:text-red-400"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-zinc-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
                       title="ลบรายการ"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               ))
             )}
           </div>
-        </div>
+        </SectionCard>
 
         {/* Right: Load Summary & Breaker Status */}
-        <div className="lg:col-span-5 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col justify-between space-y-5">
+        <SectionCard className="lg:col-span-5 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
-            <h3 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider pb-2 border-b border-zinc-800">
+            <h3 className="text-sm font-semibold text-zinc-100 pb-2.5 border-b border-white/[0.08]">
               สรุปโหลดไฟฟ้า ({phase === "1p" ? "1-Phase" : "3-Phase"}{" "}
-              {parsedVoltage}V)
+              <span className="font-mono tabular-nums">{parsedVoltage}V</span>)
             </h3>
 
             {/* Breaker Utilization Bar */}
-            <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-zinc-400">
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-4 rounded-xl bg-zinc-950/90 border border-white/[0.08] space-y-2.5"
+            >
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+                <span className="text-zinc-300 font-sans">
                   โหลดเบรกเกอร์ {breakerAmps}A (กฎ 80% ≤{" "}
-                  {loadSummary.safeBreakerAmps.toFixed(1)}A)
+                  <span className="font-mono">
+                    {loadSummary.safeBreakerAmps.toFixed(1)}A
+                  </span>
+                  )
                 </span>
                 <span
-                  className={`font-bold ${
+                  className={`font-semibold ${
                     loadSummary.breakerStatus === "safe"
-                      ? "text-emerald-400"
+                      ? "text-emerald-300"
                       : loadSummary.breakerStatus === "warning"
-                      ? "text-amber-400"
-                      : "text-red-400"
+                        ? "text-amber-300"
+                        : "text-red-300"
                   }`}
                 >
                   {loadSummary.breakerUtilizationPercent.toFixed(1)}%
                 </span>
               </div>
 
-              <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-2.5 rounded-full bg-zinc-800 overflow-hidden"
+              >
                 <div
-                  className={`h-full transition-all ${
+                  className={`h-full transition-[width] duration-200 ${
                     loadSummary.breakerStatus === "safe"
                       ? "bg-emerald-500"
                       : loadSummary.breakerStatus === "warning"
-                      ? "bg-amber-400"
-                      : "bg-red-500"
+                        ? "bg-amber-400"
+                        : "bg-red-500"
                   }`}
                   style={{
                     width: `${Math.min(loadSummary.breakerUtilizationPercent, 100)}%`,
@@ -403,20 +423,20 @@ export default function PowerHmiTab({
                 />
               </div>
 
-              <div className="text-[11px] font-mono">
+              <div className="text-xs leading-relaxed">
                 {loadSummary.breakerStatus === "safe" && (
-                  <span className="text-emerald-400">
-                    🟢 ปลอดภัยสำหรับการใช้งานต่อเนื่อง
+                  <span className="text-emerald-300">
+                    ปลอดภัยสำหรับการใช้งานต่อเนื่อง
                   </span>
                 )}
                 {loadSummary.breakerStatus === "warning" && (
                   <span className="text-amber-300">
-                    🟡 เกินกฎ 80% Continuous Load — ควรแบ่งเฟสหรือเพิ่มเบรกเกอร์
+                    เกินกฎ 80% Continuous Load — ควรแบ่งเฟสหรือเพิ่มเบรกเกอร์
                   </span>
                 )}
                 {loadSummary.breakerStatus === "overload" && (
-                  <span className="text-red-400">
-                    🔴 โหลดเกินพิกัด {breakerAmps}A — เบรกเกอร์จะตัด!
+                  <span className="text-red-300">
+                    โหลดเกินพิกัด {breakerAmps}A — เบรกเกอร์จะตัด!
                   </span>
                 )}
               </div>
@@ -424,71 +444,56 @@ export default function PowerHmiTab({
 
             {/* 4 Key Electrical Metrics */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                  กระแสใช้งาน (Running)
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-amber-400 mt-1 font-mono">
-                  {loadSummary.runningAmps.toFixed(1)} A
-                </div>
-                <div className="text-[10px] font-mono text-zinc-500">
-                  {phase === "3p" ? "ต่อเฟส (Line)" : "วงจร 1 เฟส"}
-                </div>
-              </div>
+              <MetricTile
+                align="center"
+                label="กระแสใช้งาน (Running)"
+                value={`${loadSummary.runningAmps.toFixed(1)} A`}
+                valueClassName="text-amber-300"
+                subtext={phase === "3p" ? "ต่อเฟส (Line)" : "วงจร 1 เฟส"}
+              />
 
-              <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                  กระแสสตาร์ท HMI (Strike)
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-rose-400 mt-1 font-mono">
-                  {loadSummary.staggeredStrikeAmps.toFixed(1)} A
-                </div>
-                <div className="text-[10px] font-mono text-zinc-500">
-                  จุดทีละโคม (Staggered)
-                </div>
-              </div>
+              <MetricTile
+                align="center"
+                label="กระแสสตาร์ท HMI (Strike)"
+                value={`${loadSummary.staggeredStrikeAmps.toFixed(1)} A`}
+                valueClassName="text-rose-300"
+                subtext="จุดทีละโคม (Staggered)"
+              />
 
-              <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                  กำลังไฟรวม (Watts)
-                </span>
-                <div className="text-xl font-bold text-white mt-1 font-mono">
-                  {loadSummary.totalWatts.toLocaleString()} W
-                </div>
-                <div className="text-[10px] font-mono text-zinc-500">
-                  PF เฉลี่ย {loadSummary.effectivePowerFactor.toFixed(2)}
-                </div>
-              </div>
+              <MetricTile
+                align="center"
+                label="กำลังไฟรวม (Watts)"
+                value={`${loadSummary.totalWatts.toLocaleString()} W`}
+                subtext={`PF เฉลี่ย ${loadSummary.effectivePowerFactor.toFixed(2)}`}
+              />
 
-              <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-center">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                  ขนาดเครื่องปั่นไฟ (kVA)
-                </span>
-                <div className="text-xl font-bold text-emerald-400 mt-1 font-mono">
-                  ≥ {loadSummary.recommendedGeneratorKVA.toFixed(1)} kVA
-                </div>
-                <div className="text-[10px] font-mono text-zinc-500">
-                  โหลดจริง {loadSummary.totalKVA.toFixed(2)} kVA
-                </div>
-              </div>
+              <MetricTile
+                align="center"
+                label="ขนาดเครื่องปั่นไฟ (kVA)"
+                value={`≥ ${loadSummary.recommendedGeneratorKVA.toFixed(1)} kVA`}
+                valueClassName="text-emerald-300"
+                subtext={`โหลดจริง ${loadSummary.totalKVA.toFixed(2)} kVA`}
+              />
             </div>
           </div>
 
-          <p className="text-[11px] font-mono text-zinc-500">
-            สูตร: I₁P = W / (V × PF), I₃P = W / (√3 × V × PF) • เผื่อ Headroom
-            20% สำหรับเครื่องปั่นไฟ
+          <p className="text-xs text-zinc-400 leading-relaxed">
+            <span className="font-mono text-zinc-300">
+              I₁P = W / (V × PF), I₃P = W / (√3 × V × PF)
+            </span>{" "}
+            · เผื่อ Headroom 20% สำหรับเครื่องปั่นไฟ
           </p>
-        </div>
+        </SectionCard>
       </div>
 
       {/* Row 2: HMI Base Flicker-Free Checker & Base HMI Specs Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Flicker-Free Checker */}
-        <div className="lg:col-span-5 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+        <SectionCard className="lg:col-span-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-400" />
-              <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
+              <Radio className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-zinc-100">
                 เช็กไฟ HMI กระพริบ (Flicker-Free)
               </h2>
             </div>
@@ -500,68 +505,80 @@ export default function PowerHmiTab({
                     setFlickerFps(syncedFps || "25");
                     setFlickerShutter(formatShutterSpeed(syncedShutterSeconds));
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-400/25 transition-colors"
                 >
-                  <ArrowDownToLine className="w-3 h-3" />
+                  <ArrowDownToLine className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>ดึงจาก Exposure</span>
                 </button>
               )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-zinc-300">
                 ความถี่ไฟฟ้า (Hz)
-              </label>
-              <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+              </span>
+              <div
+                role="group"
+                aria-label="เลือกความถี่ไฟฟ้า"
+                className="p-1 rounded-lg bg-zinc-950 border border-white/[0.1] grid grid-cols-2 gap-1"
+              >
                 <button
                   type="button"
+                  aria-pressed={lineFreq === 50}
                   onClick={() => setLineFreq(50)}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
                     lineFreq === 50
-                      ? "bg-amber-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-amber-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
-                  50Hz (ไทย)
+                  50Hz
                 </button>
                 <button
                   type="button"
+                  aria-pressed={lineFreq === 60}
                   onClick={() => setLineFreq(60)}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
                     lineFreq === 60
-                      ? "bg-amber-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-amber-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
-                  60Hz (US)
+                  60Hz
                 </button>
               </div>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-zinc-300">
                 ชนิด Ballast
-              </label>
-              <div className="p-1 rounded-xl bg-zinc-950 border border-zinc-800 grid grid-cols-2 gap-1">
+              </span>
+              <div
+                role="group"
+                aria-label="เลือกชนิด Ballast"
+                className="p-1 rounded-lg bg-zinc-950 border border-white/[0.1] grid grid-cols-2 gap-1"
+              >
                 <button
                   type="button"
+                  aria-pressed={ballast === "magnetic"}
                   onClick={() => setBallast("magnetic")}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
                     ballast === "magnetic"
-                      ? "bg-emerald-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   Magnetic
                 </button>
                 <button
                   type="button"
+                  aria-pressed={ballast === "electronic"}
                   onClick={() => setBallast("electronic")}
-                  className={`py-1.5 rounded-lg text-xs font-bold ${
+                  className={`py-1.5 rounded-md text-xs font-semibold transition-colors ${
                     ballast === "electronic"
-                      ? "bg-emerald-400 text-black"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-emerald-400 text-zinc-950 shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   Electronic
@@ -571,46 +588,42 @@ export default function PowerHmiTab({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                เฟรมเรต (FPS)
-              </label>
-              <input
-                type="number"
-                value={flickerFps}
-                step="1"
-                onChange={(e) => setFlickerFps(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-mono text-zinc-400 font-bold uppercase mb-1">
-                Shutter Speed
-              </label>
-              <input
-                type="text"
-                value={flickerShutter}
-                onChange={(e) => setFlickerShutter(e.target.value)}
-                placeholder="1/50"
-                className="w-full bg-zinc-950 border border-zinc-700/80 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none font-mono"
-              />
-            </div>
+            <NumericField
+              label="เฟรมเรต (FPS)"
+              accent="emerald"
+              unit="fps"
+              type="number"
+              value={flickerFps}
+              step="1"
+              onChange={(e) => setFlickerFps(e.target.value)}
+            />
+            <NumericField
+              label="Shutter Speed"
+              accent="emerald"
+              unit="s"
+              type="text"
+              value={flickerShutter}
+              onChange={(e) => setFlickerShutter(e.target.value)}
+              placeholder="1/50"
+            />
           </div>
 
           {/* Flicker Result Banner */}
           <div
-            className={`p-3.5 rounded-2xl border text-xs font-mono flex items-start gap-2.5 ${
+            role="status"
+            aria-live="polite"
+            className={`p-3.5 rounded-xl border text-xs leading-relaxed flex items-start gap-2.5 ${
               flickerEval.status === "safe"
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
                 : flickerEval.status === "caution"
-                ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                : "bg-red-500/10 border-red-500/30 text-red-300"
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-200"
+                  : "bg-red-500/10 border-red-500/30 text-red-200"
             }`}
           >
             {flickerEval.status === "safe" ? (
-              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
             ) : (
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
             )}
             <span>{flickerEval.summary}</span>
           </div>
@@ -618,8 +631,12 @@ export default function PowerHmiTab({
           {/* Safe Shutter Windows */}
           {flickerEval.safeOptions.length > 0 && (
             <div className="space-y-2">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block">
-                มุมชัตเตอร์ปลอดภัยสำหรับ {flickerFps}fps @ {lineFreq}Hz:
+              <span className="text-xs text-zinc-400 block">
+                มุมชัตเตอร์ปลอดภัยสำหรับ{" "}
+                <span className="font-mono tabular-nums text-zinc-200">
+                  {flickerFps}fps @ {lineFreq}Hz
+                </span>
+                :
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {flickerEval.safeOptions.slice(0, 6).map((opt) => (
@@ -629,45 +646,45 @@ export default function PowerHmiTab({
                     onClick={() =>
                       setFlickerShutter(opt.speedLabel.replace(/s$/, ""))
                     }
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-emerald-500/50 text-zinc-200"
+                    className="text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg bg-zinc-950 border border-white/[0.08] hover:border-emerald-400/50 text-zinc-200 transition-colors"
                   >
-                    <span className="text-emerald-400 font-bold">
+                    <span className="text-emerald-300 font-semibold">
                       {opt.angleLabel}
                     </span>{" "}
-                    <span className="text-zinc-500">({opt.speedLabel})</span>
+                    <span className="text-zinc-400">({opt.speedLabel})</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </SectionCard>
 
         {/* Base HMI Specs Reference Table */}
-        <div className="lg:col-span-7 p-5 sm:p-7 rounded-3xl bg-zinc-900/60 border border-zinc-800/80 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800">
-            <h2 className="text-sm font-mono uppercase font-bold text-zinc-200 tracking-wider">
-              ตารางสเปกเบส HMI (Base HMI 5600K • ~90 lm/W)
+        <SectionCard className="lg:col-span-7 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+            <h2 className="text-sm font-semibold text-zinc-100">
+              ตารางสเปกเบส HMI (Base HMI 5600K · ~90 lm/W)
             </h2>
-            <span className="text-[11px] font-mono text-zinc-500">
-              คำนวณกระแสที่ {parsedVoltage}V (
+            <span className="text-xs font-mono tabular-nums text-zinc-400">
+              {parsedVoltage}V (
               {ballast === "magnetic" ? "Magnetic PF 0.85" : "Electronic PF 0.98"}
               )
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-800 text-zinc-400">
-                  <th className="pb-2">รุ่นโคม HMI</th>
-                  <th className="pb-2">Watts</th>
-                  <th className="pb-2">Lumens (โดยประมาณ)</th>
-                  <th className="pb-2">Run Amps</th>
-                  <th className="pb-2">Strike Amps</th>
-                  <th className="pb-2 text-right">เพิ่มโหลด</th>
+                <tr className="border-b border-white/[0.08] text-zinc-400 font-medium">
+                  <th className="pb-2.5 pr-3">รุ่นโคม HMI</th>
+                  <th className="pb-2.5 pr-3">Watts</th>
+                  <th className="pb-2.5 pr-3">Lumens (โดยประมาณ)</th>
+                  <th className="pb-2.5 pr-3">Run Amps</th>
+                  <th className="pb-2.5 pr-3">Strike Amps</th>
+                  <th className="pb-2.5 text-right">เพิ่มโหลด</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
                 {hmiPresets.map((preset) => {
                   const pf =
                     ballast === "magnetic"
@@ -676,29 +693,32 @@ export default function PowerHmiTab({
                   const runAmps = preset.watts / (parsedVoltage * pf);
                   const strikeAmps = runAmps * preset.strikeMultiplier;
                   return (
-                    <tr key={preset.id} className="hover:bg-zinc-800/30">
-                      <td className="py-2 font-bold text-white">
+                    <tr
+                      key={preset.id}
+                      className="hover:bg-white/[0.03] transition-colors"
+                    >
+                      <td className="py-2.5 pr-3 font-sans font-semibold text-white">
                         {preset.name}
                       </td>
-                      <td className="py-2 text-amber-300">
+                      <td className="py-2.5 pr-3 text-amber-300">
                         {preset.watts.toLocaleString()}W
                       </td>
-                      <td className="py-2 text-zinc-300">
+                      <td className="py-2.5 pr-3 text-zinc-300">
                         ~{preset.approxLumens.toLocaleString()} lm
                       </td>
-                      <td className="py-2 text-emerald-400 font-bold">
+                      <td className="py-2.5 pr-3 text-emerald-300 font-semibold">
                         {runAmps.toFixed(1)} A
                       </td>
-                      <td className="py-2 text-rose-300">
+                      <td className="py-2.5 pr-3 text-rose-300">
                         {strikeAmps.toFixed(1)} A
                       </td>
-                      <td className="py-2 text-right">
+                      <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => addPresetFixture(preset)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400 hover:text-black transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-amber-400/15 text-amber-300 border border-amber-500/30 hover:bg-amber-400 hover:text-zinc-950 transition-colors"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>เพิ่ม</span>
                         </button>
                       </td>
@@ -708,7 +728,7 @@ export default function PowerHmiTab({
               </tbody>
             </table>
           </div>
-        </div>
+        </SectionCard>
       </div>
     </div>
   );
