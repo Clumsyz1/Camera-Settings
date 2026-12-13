@@ -72,13 +72,11 @@ $$t = \frac{\theta}{360^\circ \times \text{FPS}} \quad \Longleftrightarrow \quad
 
 ### 2. Light Distance, Dimmer % & Foot-Candles to Watts (`src/lib/photometry.ts`)
 
-#### Inverse Square Law (Light Distance)
-- **Find Illuminance at New Distance ($E_2$):**
-  $$E_2 = E_1 \left(\frac{d_1}{d_2}\right)^2$$
-- **Find Required Distance for Target Illuminance ($d_2$):**
-  $$d_2 = d_1 \sqrt{\frac{E_1}{E_2}}$$
-- **Stop & Percentage Delta:**
-  $$\Delta\text{Stops} = \log_2\!\left(\frac{E_2}{E_1}\right), \qquad \%\text{ Remaining} = \frac{E_2}{E_1} \times 100\%$$
+#### Inverse Square Law (Point-Source Illuminance)
+- **Find Illuminance ($E$, Lux):**
+  $$E = \frac{I \times \cos\theta}{D^2}$$
+- **Find Distance ($D$, meters):**
+  $$D = \sqrt{\frac{I \times \cos\theta}{E}}$$
 
 #### Lux / Foot-Candle $\leftrightarrow$ Dimmer %
 - **Illuminance $\to$ Linear Dimmer %:** $\text{Linear \%} = \frac{E_{\text{target}}}{E_{\max}} \times 100\%$

@@ -207,83 +207,66 @@ export function computeExposure(
 }
 
 // ============================================================================
-// 1. Inverse Square Law (Light Distance Calculator)
+// 1. Inverse Square Law (Point-Source Illuminance: E = (I * cos(theta)) / D^2)
 // ============================================================================
 
 export type DistanceCalcMode = "find-illuminance" | "find-distance";
 
 export interface LightDistanceResult {
   valid: boolean;
-  newLux: number;
-  newFC: number;
-  newDistanceMeters: number;
-  newDistanceFeet: number;
-  stopsDelta: number;
-  percentChange: number;
+  illuminanceLux: number;
+  illuminanceFC: number;
+  distanceMeters: number;
+  cosTheta: number;
 }
 
 export function computeLightDistance(
   mode: DistanceCalcMode,
-  initialIlluminance: number,
-  illuminanceUnit: IlluminanceUnit,
-  initialDistance: number,
-  distanceUnit: DistanceUnit,
+  intensityCandela: number,
+  angleDegrees: number,
   targetValue: number,
 ): LightDistanceResult {
   const invalid: LightDistanceResult = {
     valid: false,
-    newLux: NaN,
-    newFC: NaN,
-    newDistanceMeters: NaN,
-    newDistanceFeet: NaN,
-    stopsDelta: NaN,
-    percentChange: NaN,
+    illuminanceLux: NaN,
+    illuminanceFC: NaN,
+    distanceMeters: NaN,
+    cosTheta: NaN,
   };
 
   if (
-    !Number.isFinite(initialIlluminance) ||
-    !Number.isFinite(initialDistance) ||
+    !Number.isFinite(intensityCandela) ||
+    !Number.isFinite(angleDegrees) ||
     !Number.isFinite(targetValue) ||
-    initialIlluminance <= 0 ||
-    initialDistance <= 0 ||
+    intensityCandela <= 0 ||
+    angleDegrees < 0 ||
+    angleDegrees >= 90 ||
     targetValue <= 0
   ) {
     return invalid;
   }
 
-  const e1Lux =
-    illuminanceUnit === "lux"
-      ? initialIlluminance
-      : initialIlluminance * LUX_PER_FOOT_CANDLE;
-  const d1Meters =
-    distanceUnit === "m" ? initialDistance : initialDistance / FEET_PER_METER;
+  const cosTheta = Math.cos((angleDegrees * Math.PI) / 180);
+  if (cosTheta <= 0) return invalid;
 
-  let e2Lux = 0;
-  let d2Meters = 0;
+  let illuminanceLux = 0;
+  let distanceMeters = 0;
 
   if (mode === "find-illuminance") {
-    d2Meters =
-      distanceUnit === "m" ? targetValue : targetValue / FEET_PER_METER;
-    e2Lux = e1Lux * Math.pow(d1Meters / d2Meters, 2);
+    distanceMeters = targetValue;
+    illuminanceLux =
+      (intensityCandela * cosTheta) / (distanceMeters * distanceMeters);
   } else {
-    e2Lux =
-      illuminanceUnit === "lux"
-        ? targetValue
-        : targetValue * LUX_PER_FOOT_CANDLE;
-    d2Meters = d1Meters * Math.sqrt(e1Lux / e2Lux);
+    illuminanceLux = targetValue;
+    distanceMeters = Math.sqrt((intensityCandela * cosTheta) / illuminanceLux);
   }
-
-  const stopsDelta = Math.log2(e2Lux / e1Lux);
-  const percentChange = (e2Lux / e1Lux) * 100;
 
   return {
     valid: true,
-    newLux: e2Lux,
-    newFC: e2Lux / LUX_PER_FOOT_CANDLE,
-    newDistanceMeters: d2Meters,
-    newDistanceFeet: d2Meters * FEET_PER_METER,
-    stopsDelta,
-    percentChange,
+    illuminanceLux,
+    illuminanceFC: illuminanceLux / LUX_PER_FOOT_CANDLE,
+    distanceMeters,
+    cosTheta,
   };
 }
 
